@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shade &amp; Undertone Matcher — Camera-Free Beauty Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Glow Match</span>
+      </div>
+      <div class="status-pill" id="apiStatusPill">
+        <span class="status-dot"></span>
+        <span id="apiStatusText">Connecting catalog...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- Hero Section -->
+    <section class="hero" id="heroSection">
+      <div class="hero-eyebrow">Camera-Free Online Shade Diagnosis</div>
+      <h1>Discover Your Exact Skin Tone &amp; Undertone</h1>
+      <p class="hero-subtitle">
+        No camera, no guesswork, and no prior brand knowledge needed. Answer six quick
+        questions about your bare skin and preferences—we’ll pinpoint your undertone and
+        instantly match you with your best-fit <strong>foundations</strong>,
+        <strong>concealers</strong>, and <strong>lipsticks</strong>.
+      </p>
+      <div class="hero-highlights">
+        <div class="highlight-chip">100% Camera-Free</div>
+        <div class="highlight-chip">CIELAB Color Matching</div>
+        <div class="highlight-chip">AI Shade Insights</div>
+      </div>
+    </section>
+
+    <!-- Quiz Card -->
+    <section class="quiz-card" id="quizSection">
+      <div class="quiz-header">
+        <div class="step-meta">
+          <span class="step-label" id="stepLabel">Step 1 of 6</span>
+          <span class="step-title-mini" id="stepCategoryLabel">Skin Depth</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 16.67%;"></div>
+        </div>
+      </div>
+
+      <form id="quizForm" novalidate>
+        <!-- Step 1: Skin Depth -->
+        <div class="quiz-step active" data-step="1" data-title="Skin Depth">
+          <h2>Which shade family looks closest to your bare skin in natural daylight?</h2>
+          <p class="step-hint">Look at your jawline or chest rather than the back of your hand.</p>
+          <div class="options-grid depth-grid">
+            <label class="option-card">
+              <input type="radio" name="skin_depth" value="fair" required />
+              <span class="swatch-circle" style="background: #F5DFCC;"></span>
+              <span class="option-title">Fair / Porcelain</span>
+              <span class="option-desc">Very light skin, often translucent or burns quickly in sun.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="skin_depth" value="light" />
+              <span class="swatch-circle" style="background: #EBC3A6;"></span>
+              <span class="option-title">Light</span>
+              <span class="option-desc">Light beige or ivory complexion with gentle warmth or rose.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="skin_depth" value="medium" />
+              <span class="swatch-circle" style="background: #D7A482;"></span>
+              <span class="option-title">Medium</span>
+              <span class="option-desc">Balanced sand, honey, or warm beige tones.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="skin_depth" value="tan" />
+              <span class="swatch-circle" style="background: #BD815E;"></span>
+              <span class="option-title">Tan / Rich Golden</span>
+              <span class="option-desc">Caramel, bronze, or sun-kissed deeper medium tones.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="skin_depth" value="deep" />
+              <span class="swatch-circle" style="background: #7F4F39;"></span>
+              <span class="option-title">Deep / Espresso</span>
+              <span class="option-desc">Rich cocoa, espresso, or mahogany complexions.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: Vein Color -->
+        <div class="quiz-step" data-step="2" data-title="Vein Test">
+          <h2>Look at the veins on the inside of your wrist in daylight. What color do they appear?</h2>
+          <p class="step-hint">Vein tint reveals the underlying pigment beneath your surface skin.</p>
+          <div class="options-grid three-col">
+            <label class="option-card">
+              <input type="radio" name="vein_color" value="blue_purple" required />
+              <span class="swatch-pill" style="background: linear-gradient(135deg, #5271C4, #845EC2);"></span>
+              <span class="option-title">Blue or Purple</span>
+              <span class="option-desc">Indicates cool pink, red, or bluish undertones.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="vein_color" value="green_olive" />
+              <span class="swatch-pill" style="background: linear-gradient(135deg, #4E8B6F, #7B9E4B);"></span>
+              <span class="option-title">Green or Olive</span>
+              <span class="option-desc">Indicates warm golden, yellow, or peachy undertones.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="vein_color" value="mixed" />
+              <span class="swatch-pill" style="background: linear-gradient(135deg, #5271C4, #4E8B6F);"></span>
+              <span class="option-title">Mix of Both / Hard to Tell</span>
+              <span class="option-desc">Blue-green blend typical of balanced neutral undertones.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 3: Jewelry -->
+        <div class="quiz-step" data-step="3" data-title="Metal Contrast">
+          <h2>Which jewelry metal instantly brightens your face?</h2>
+          <p class="step-hint">Think about which metal makes your skin look awake rather than dull.</p>
+          <div class="options-grid three-col">
+            <label class="option-card">
+              <input type="radio" name="jewelry_preference" value="silver" required />
+              <span class="swatch-pill" style="background: linear-gradient(135deg, #E2E6EC, #9BA5B4);"></span>
+              <span class="option-title">Silver / Platinum</span>
+              <span class="option-desc">Cool metals look crisp and luminous against your skin.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="jewelry_preference" value="gold" />
+              <span class="swatch-pill" style="background: linear-gradient(135deg, #F2D07E, #C4933F);"></span>
+              <span class="option-title">Yellow Gold</span>
+              <span class="option-desc">Warm gold harmonizes effortlessly with your glow.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="jewelry_preference" value="both" />
+              <span class="swatch-pill" style="background: linear-gradient(135deg, #D9DEE6, #DFB86C);"></span>
+              <span class="option-title">Both Look Equally Great</span>
+              <span class="option-desc">Rose gold, silver, and yellow gold all flatter you.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 4: Sun Reaction -->
+        <div class="quiz-step" data-step="4" data-title="Sun Response">
+          <h2>How does your bare skin usually react after time in the sun?</h2>
+          <p class="step-hint">Melanin behavior helps confirm whether your undertone leans cool, warm, or neutral.</p>
+          <div class="options-grid three-col">
+            <label class="option-card">
+              <input type="radio" name="sun_reaction" value="burns_easily" required />
+              <span class="option-icon">☀️</span>
+              <span class="option-title">Burns / Turns Pink Easily</span>
+              <span class="option-desc">Flushes red or burns before fading with little tan.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="sun_reaction" value="tans_easily" />
+              <span class="option-icon">✨</span>
+              <span class="option-title">Tans Smoothly to Golden</span>
+              <span class="option-desc">Rarely burns; develops a warm bronze or golden tan.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="sun_reaction" value="burns_then_tans" />
+              <span class="option-icon">🌤️</span>
+              <span class="option-title">Burns Slightly, Then Tans</span>
+              <span class="option-desc">Starts with mild redness that gradually settles into a tan.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 5: Bare-Skin Cast -->
+        <div class="quiz-step" data-step="5" data-title="Natural Cast">
+          <h2>When wearing a plain white t-shirt with no makeup, what cast stands out on your face?</h2>
+          <p class="step-hint">White fabric acts like a bounce card for your true undertone.</p>
+          <div class="options-grid two-col">
+            <label class="option-card">
+              <input type="radio" name="natural_cast" value="pink_rosy" required />
+              <span class="swatch-circle" style="background: #E8A6A8;"></span>
+              <span class="option-title">Rosy, Pink, or Cool Redness</span>
+              <span class="option-desc">Natural flush leans berry, pink, or cool porcelain.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="natural_cast" value="golden_peach" />
+              <span class="swatch-circle" style="background: #E8BC80;"></span>
+              <span class="option-title">Golden, Peachy, or Warm Yellow</span>
+              <span class="option-desc">Warm honey, apricot, or golden glow stands out.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="natural_cast" value="olive_muted" />
+              <span class="swatch-circle" style="background: #C5B387;"></span>
+              <span class="option-title">Olive / Muted Green-Golden</span>
+              <span class="option-desc">Foundations often look too orange or too pink on you.</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="natural_cast" value="balanced_neutral" />
+              <span class="swatch-circle" style="background: #DEC0AB;"></span>
+              <span class="option-title">Balanced Beige / Even Tone</span>
+              <span class="option-desc">Neither strongly pink nor strongly yellow.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 6: Finish, Lipstick Vibe & Notes -->
+        <div class="quiz-step" data-step="6" data-title="Finish &amp; Vibe">
+          <h2>Personalize your finish, lip mood, and any skin notes</h2>
+          <p class="step-hint">Our AI consultant uses these preferences to tailor your matches.</p>
+
+          <div class="sub-question">
+            <h3>Preferred Foundation &amp; Concealer Finish</h3>
+            <div class="options-grid three-col compact">
+              <label class="option-card">
+                <input type="radio" name="coverage_finish" value="sheer_dewy" />
+                <span class="option-title">Sheer &amp; Dewy</span>
+                <span class="option-desc">Skin-like glow, breathable hydration.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="coverage_finish" value="natural_satin" checked />
+                <span class="option-title">Natural Satin</span>
+                <span class="option-desc">Buildable medium coverage, balanced finish.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="coverage_finish" value="full_matte" />
+                <span class="option-title">Full Velvet Matte</span>
+                <span class="option-desc">High coverage, shine-control wear.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="sub-question">
+            <h3>Lipstick Mood</h3>
+            <div class="options-grid three-col compact">
+              <label class="option-card">
+                <input type="radio" name="lipstick_vibe" value="everyday_nude" checked />
+                <span class="option-title">Everyday Nude</span>
+                <span class="option-desc">Effortless "your lips but better" tones.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="lipstick_vibe" value="rosy_berry" />
+                <span class="option-title">Rosy &amp; Berry</span>
+                <span class="option-desc">Romantic pinks, mauves, and soft plums.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="lipstick_vibe" value="bold_statement" />
+                <span class="option-title">Bold Statement</span>
+                <span class="option-desc">Vibrant reds, corals, and deep wines.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="sub-question">
+            <label for="userNotes" class="notes-label">
+              Optional Skin Note (helps AI refine your picks)
+            </label>
+            <textarea
+              id="userNotes"
+              name="user_notes"
+              rows="2"
+              maxlength="400"
+              placeholder="Example: Foundations often oxidize orange on me, and I have dry under-eyes..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="quiz-error" id="quizError" role="alert" hidden></div>
+
+        <div class="quiz-footer">
+          <button type="button" class="btn btn-secondary" id="prevBtn" disabled>Back</button>
+          <button type="button" class="btn btn-primary" id="nextBtn">Continue</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn" hidden>
+            Reveal My Matches
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Loading State -->
+    <section class="loading-card" id="loadingSection" hidden>
+      <div class="spinner"></div>
+      <h2>Analyzing Your Tone &amp; Matching Shades...</h2>
+      <p>Scoring CIELAB color distances across foundations, concealers, and lipsticks.</p>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-shell" id="resultsSection" hidden>
+      <!-- Skin Profile Banner -->
+      <div class="profile-banner" id="profileBanner">
+        <div class="profile-left">
+          <div class="profile-orb-wrap">
+            <div class="profile-orb" id="profileOrb"></div>
+            <span class="hex-tag" id="profileHex">#D7A482</span>
+          </div>
+          <div class="profile-copy">
+            <div class="profile-kicker">
+              <span>Your Diagnosed Complexion</span>
+              <span class="llm-badge" id="llmBadge">Groq AI Guided</span>
+            </div>
+            <h2 id="profileHeading">Medium — Warm-Golden Undertone</h2>
+            <p id="profileSummary"></p>
+            <div class="badge-row" id="profileBadges"></div>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <div class="confidence-box">
+            <span class="confidence-num" id="confidenceNum">92%</span>
+            <span class="confidence-lbl">Profile Clarity</span>
+          </div>
+          <button type="button" class="btn btn-secondary" id="retakeBtn">Retake Quiz</button>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="category-tabs" role="tablist">
+        <button class="tab-btn active" data-target="all">All Matches (9)</button>
+        <button class="tab-btn" data-target="foundations">Foundations (3)</button>
+        <button class="tab-btn" data-target="concealers">Concealers (3)</button>
+        <button class="tab-btn" data-target="lipsticks">Lipsticks (3)</button>
+      </div>
+
+      <!-- Recommendation Sections -->
+      <div class="category-block" data-group="foundations">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">Step 01 · Base Match</span>
+            <h3>Your Best-Fit Foundations</h3>
+          </div>
+          <p>Matched directly to your skin depth and undertone—no prior product familiarity required.</p>
+        </div>
+        <div class="cards-grid" id="foundationsGrid"></div>
+      </div>
+
+      <div class="category-block" data-group="concealers">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">Step 02 · Brighten &amp; Spot-Conceal</span>
+            <h3>Your Best-Fit Concealers</h3>
+          </div>
+          <p>Calibrated slightly lighter and undertone-true to lift shadows without looking gray.</p>
+        </div>
+        <div class="cards-grid" id="concealersGrid"></div>
+      </div>
+
+      <div class="category-block" data-group="lipsticks">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">Step 03 · Harmonized Lip Color</span>
+            <h3>Your Best-Fit Lipsticks</h3>
+          </div>
+          <p>Curated lip shades that flatter your complexion depth and undertone.</p>
+        </div>
+        <div class="cards-grid" id="lipsticksGrid"></div>
+      </div>
+
+      <!-- Routine Tips -->
+      <div class="tips-card">
+        <h3>Online Shade-Pairing &amp; Application Tips</h3>
+        <ul id="routineTipsList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Atelier Shade · Camera-Free Shade &amp; Undertone Matcher · Powered by CIELAB Color Matching &amp; Groq AI</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

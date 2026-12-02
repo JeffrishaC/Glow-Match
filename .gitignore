@@ -1,0 +1,15 @@
+# Secret API keys
+.env
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Windows & VS Code system files
+Thumbs.db
+desktop.ini
+.vscode/
