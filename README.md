@@ -1,11 +1,11 @@
-# Glow Match (BestFit) ✨
+# Glow Match (BestFit) 
 **Camera-Free Online Shade & Undertone Finder**
 
 Glow Match is a full-stack beauty recommendation web application that diagnoses a user's skin depth and undertone through a 6-step interactive quiz—no camera, selfies, or lighting calibration required. It uses **CIELAB perceptual color math** to match products from a local dataset (`products.csv`) and leverages **Groq LLM** to generate personalized styling advice and routine tips.
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
 - **100% Camera-Free Diagnosis:** Determines skin depth, undertone nuance (Warm, Cool, Neutral, Olive), and profile confidence from four proven undertone indicators (vein color, jewelry preference, sun reaction, and white-fabric cast).
 - **CIELAB Perceptual Color Matching (Δ E):** Converts hex color codes into human-perceptual CIELAB coordinates (\(L^*, a^*, b^*\)) to find exact shade matches for foundations, brightening concealers, and mood-matched lipsticks.
@@ -15,7 +15,7 @@ Glow Match is a full-stack beauty recommendation web application that diagnoses 
 
 ---
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```text
 BestFit/
@@ -38,7 +38,7 @@ BestFit/
 
 ---
 
-## ⚙️ How It Works
+## How It Works
 
 ### 1. Undertone Voting & Profile Clarity
 The user completes a 6-step quiz covering skin depth, undertone indicators, preferred coverage/finish (*Sheer & Dewy*, *Natural Satin*, *Full Velvet Matte*), and lipstick mood (*Everyday Nude*, *Rosy & Berry*, *Bold Statement*). The backend tallies weighted undertone votes and computes a **Profile Clarity %** based on signal consistency.
@@ -54,7 +54,7 @@ The shortlisted products and user notes are sent to the **Groq API** to write na
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Backend:** Python, FastAPI, Uvicorn, Pydantic
 - **Color Engine:** Pure Python (`math`, `csv`) CIELAB color space transformations
@@ -63,7 +63,7 @@ The shortlisted products and user notes are sent to the **Groq API** to write na
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Clone & Navigate to the Project
 ```bash
@@ -92,7 +92,7 @@ Open your browser and visit **`http://127.0.0.1:8000`**.
 
 ---
 
-## 📡 API Reference
+## API Reference
 
 ### `POST /api/match`
 Evaluates user quiz responses and returns the diagnosed complexion profile, top 3 matches per category (`foundations`, `concealers`, `lipsticks`), and routine tips.
