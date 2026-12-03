@@ -166,7 +166,7 @@ function renderResults(data) {
   const cleanDepth = profile.skin_depth_label.split("/")[0].trim();
   const cleanUndertone = profile.undertone_nuance.replace("-", " ");
   document.getElementById("profileHeading").textContent =
-    `${profile.skin_depth_label} Skin \u00b7 ${profile.undertone_nuance} Undertone`;
+  `${cleanDepth} Skin with a ${cleanUndertone} Glow`;
   document.getElementById("profileSummary").textContent = profile.summary;
   document.getElementById("confidenceNum").textContent = `${profile.confidence}%`;
 
