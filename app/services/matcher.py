@@ -16,15 +16,35 @@ SKIN_REFERENCE_HEX: Dict[str, Dict[str, str]] = {
     "light": {"cool": "#E8C0AC", "warm": "#ECC69D", "neutral": "#EBC3A6"},
     "medium": {"cool": "#D4A08C", "warm": "#DAA776", "neutral": "#D7A482"},
     "tan": {"cool": "#B87E6B", "warm": "#C28452", "neutral": "#BD815E"},
+    "brown": {"cool": "#9A6655", "warm": "#A36A41", "neutral": "#9E684B"},
     "deep": {"cool": "#7B4D41", "warm": "#855030", "neutral": "#7F4F39"},
 }
 
 SKIN_DEPTH_LABELS: Dict[str, str] = {
-    "fair": "Fair / Porcelain",
+    "fair": "Fair",
     "light": "Light",
     "medium": "Medium",
-    "tan": "Tan / Golden-Rich",
-    "deep": "Deep / Rich",
+    "tan": "Tan",
+    "brown": "Brown",
+    "deep": "Deep",
+}
+
+DEPTH_ORDER: List[str] = ["fair", "light", "medium", "tan", "brown", "deep"]
+
+# Fallback depth signals (used only when Q1 is "I'm not sure", or to cross-check Q1)
+FOUNDATION_RANGE_TO_DEPTH: Dict[str, str] = {
+    "lightest": "fair",
+    "light": "light",
+    "medium": "medium",
+    "medium_deep": "tan",
+    "deep": "brown",
+}
+SUN_REACTION_TO_DEPTH: Dict[str, str] = {
+    "always_burns": "fair",
+    "burns_then_tans": "light",
+    "sometimes_burns": "medium",
+    "rarely_burns": "tan",
+    "never_burns": "brown",
 }
 
 CORRECTOR_SHADE_KEYWORDS = (
@@ -112,63 +132,121 @@ def delta_e(lab1: Tuple[float, float, float], lab2: Tuple[float, float, float]) 
     )
 
 
+def resolve_depth(answers: QuizAnswers) -> Tuple[str, bool, bool]:
+    """
+    Resolve the final skin depth from Q1 (direct), Q2 (foundation range) and Q3 (sun reaction).
+
+    Returns (depth, depth_known, conflict):
+      - depth_known is False when every depth question was "not sure" (we default to medium).
+      - conflict is True when Q1 disagrees with the fallback signals by 2+ levels.
+    """
+    idx = {name: i for i, name in enumerate(DEPTH_ORDER)}
+
+    fallback_levels: List[int] = []
+    q2 = FOUNDATION_RANGE_TO_DEPTH.get(answers.foundation_range)
+    if q2:
+        fallback_levels.append(idx[q2])
+    # Q3 reflects the body's tanning baseline. If the face is noticeably darker than the
+    # inner arm (Q4), Q3 is a poor proxy for the face, so it is not trusted.
+    q3 = SUN_REACTION_TO_DEPTH.get(answers.sun_reaction)
+    if q3 and answers.face_vs_arm != "noticeably_darker":
+        fallback_levels.append(idx[q3])
+
+    if answers.skin_depth != "unsure":
+        direct = idx[answers.skin_depth]
+        conflict = any(abs(direct - lvl) >= 2 for lvl in fallback_levels)
+        return answers.skin_depth, True, conflict
+
+    if fallback_levels:
+        avg = sum(fallback_levels) / len(fallback_levels)
+        return DEPTH_ORDER[int(avg + 0.5)], True, False
+
+    return "medium", False, False
+
+
 def diagnose_skin_profile(
     answers: QuizAnswers,
     llm_nuance: Optional[Dict[str, object]] = None,
 ) -> Dict[str, object]:
-    """Deterministically score quiz answers into undertone + nuance, optionally refined by LLM."""
+    """Deterministically score quiz answers into depth + undertone + clarity, optionally refined by LLM."""
+    depth, depth_known, depth_conflict = resolve_depth(answers)
     scores = {"cool": 0.0, "warm": 0.0, "neutral": 0.0}
 
-    # Q2: Vein test
-    if answers.vein_color == "blue_purple":
-        scores["cool"] += 2.4
-    elif answers.vein_color == "green_olive":
+    # Q5: Bare-skin tint (main undertone signal). "unsure" adds nothing.
+    if answers.undertone_cast == "warm":
         scores["warm"] += 2.4
-    else:
-        scores["neutral"] += 2.2
-        scores["warm"] += 0.3
-        scores["cool"] += 0.3
-
-    # Q3: Jewelry preference
-    if answers.jewelry_preference == "silver":
-        scores["cool"] += 1.6
-    elif answers.jewelry_preference == "gold":
-        scores["warm"] += 1.6
-    else:
-        scores["neutral"] += 1.6
-
-    # Q4: Sun reaction
-    if answers.sun_reaction == "burns_easily":
-        scores["cool"] += 1.5
-    elif answers.sun_reaction == "tans_easily":
-        scores["warm"] += 1.5
-    else:
-        scores["neutral"] += 1.4
-
-    # Q5: Natural bare-skin cast
-    if answers.natural_cast == "pink_rosy":
-        scores["cool"] += 2.2
-    elif answers.natural_cast == "golden_peach":
-        scores["warm"] += 2.2
-    elif answers.natural_cast == "olive_muted":
+    elif answers.undertone_cast == "cool":
+        scores["cool"] += 2.4
+    elif answers.undertone_cast == "neutral":
+        scores["neutral"] += 2.4
+    elif answers.undertone_cast == "olive":
         scores["warm"] += 1.5
         scores["neutral"] += 1.1
-    else:
-        scores["neutral"] += 2.2
+
+    # Q6: White vs cream fabric test (secondary undertone signal)
+    if answers.white_vs_cream == "warm":
+        scores["warm"] += 1.8
+    elif answers.white_vs_cream == "cool":
+        scores["cool"] += 1.8
+    elif answers.white_vs_cream == "neutral":
+        scores["neutral"] += 1.8
+
+    no_undertone_signal = sum(scores.values()) == 0.0
+    if no_undertone_signal:
+        # Both undertone questions were "not sure": fall back to the safest, most forgiving choice.
+        scores["neutral"] = 1.0
 
     undertone = max(scores, key=scores.get)
     total = sum(scores.values()) or 1.0
     sorted_vals = sorted(scores.values(), reverse=True)
     margin = (sorted_vals[0] - sorted_vals[1]) / total
-    confidence = int(min(97, max(72, round(74 + margin * 60))))
+
+    # ---- Profile clarity (confidence) ----
+    confidence = min(97.0, max(72.0, round(74 + margin * 60)))
+
+    # Q7: how trustworthy were the answers? (does not change the shade)
+    if answers.lighting == "indoor":
+        confidence -= 8
+    elif answers.lighting == "makeup_memory":
+        confidence -= 15
+
+    # Each "I'm not sure" lowers clarity a little
+    unsure_count = sum(
+        1
+        for v in (
+            answers.skin_depth,
+            answers.foundation_range,
+            answers.sun_reaction,
+            answers.face_vs_arm,
+            answers.undertone_cast,
+            answers.white_vs_cream,
+        )
+        if v == "unsure"
+    )
+    confidence -= 3 * unsure_count
+
+    # Undertone signals that point in opposite directions
+    if {answers.undertone_cast, answers.white_vs_cream} == {"warm", "cool"}:
+        confidence -= 6
+    if no_undertone_signal:
+        confidence -= 8
+
+    # Depth signals that disagree, or no depth signal at all
+    if depth_conflict:
+        confidence -= 5
+    if not depth_known:
+        confidence -= 15
+
+    confidence = int(min(97, max(40, round(confidence))))
 
     # Determine undertone nuance
+    is_olive = answers.undertone_cast == "olive"
     if undertone == "warm":
-        nuance = "Warm-Olive" if answers.natural_cast == "olive_muted" else "Warm-Golden"
+        nuance = "Warm-Olive" if is_olive else "Warm-Golden"
     elif undertone == "cool":
         nuance = "Cool-Rosy"
     else:
-        nuance = "Neutral-Olive" if answers.natural_cast == "olive_muted" else "Neutral-Balanced"
+        nuance = "Neutral-Olive" if is_olive else "Neutral-Balanced"
 
     extra_keywords: List[str] = []
     if llm_nuance:
@@ -179,15 +257,16 @@ def diagnose_skin_profile(
         if isinstance(raw_kw, list):
             extra_keywords = [str(k).lower().strip() for k in raw_kw if str(k).strip()]
 
-    ref_hex = SKIN_REFERENCE_HEX[answers.skin_depth][undertone]
+    ref_hex = SKIN_REFERENCE_HEX[depth][undertone]
     return {
-        "skin_depth": answers.skin_depth,
-        "skin_depth_label": SKIN_DEPTH_LABELS[answers.skin_depth],
+        "skin_depth": depth,
+        "skin_depth_label": SKIN_DEPTH_LABELS[depth],
         "undertone": undertone,
         "undertone_nuance": nuance,
         "confidence": confidence,
         "reference_hex": ref_hex,
         "extra_keywords": extra_keywords,
+        "depth_known": depth_known,
     }
 
 
@@ -408,6 +487,7 @@ def _score_lip_shade(
         "light": 60.0,
         "medium": 52.0,
         "tan": 45.0,
+        "brown": 40.0,
         "deep": 36.0,
     }
 
@@ -424,14 +504,14 @@ def _score_lip_shade(
         if any(k in lower for k in ("nude", "beige", "honey", "caramel", "mocha", "chai", "rose", "blush", "taupe", "natural", "cocoa", "bare", "buff")):
             score += 6.0
     elif vibe == "rosy_berry":
-        l_target = 44.0 if skin_depth in ("tan", "deep") else 52.0
+        l_target = 44.0 if skin_depth in ("tan", "brown", "deep") else 52.0
         score += max(0.0, 18.0 - abs(l_star - l_target) * 0.7)
         if a_star >= 22 and b_star <= 20:
             score += 12.0
         if any(k in lower for k in ("berry", "rose", "mauve", "plum", "pink", "petal", "wine", "hibiscus", "raspberry", "fig", "blossom")):
             score += 7.0
     else:  # bold_statement
-        l_target = 38.0 if skin_depth in ("tan", "deep") else 46.0
+        l_target = 38.0 if skin_depth in ("tan", "brown", "deep") else 46.0
         score += max(0.0, 14.0 - abs(l_star - l_target) * 0.65)
         if chroma >= 42:
             score += 18.0
@@ -572,6 +652,8 @@ def match_all_categories(
         answers.coverage_finish.replace("_", " ").title(),
         answers.lipstick_vibe.replace("_", " ").title(),
     ]
+    if answers.lighting != "daylight":
+        badges.append("Re-check in daylight")
 
     profile = SkinProfile(
         skin_depth=str(diagnosed["skin_depth"]),

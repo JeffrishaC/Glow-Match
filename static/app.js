@@ -61,8 +61,31 @@ nextBtn.addEventListener("click", () => {
   }
 });
 
-// Auto-advance slightly on single-choice steps 1..5 for snappy feel
-steps.slice(0, 5).forEach((stepEl, idx) => {
+// ---- Undertone swatches follow the skin depth chosen in Q1 ----
+const UNDERTONE_SWATCHES = {
+  fair:   { warm: "#F3D9B8", cool: "#F2CFC9", neutral: "#EDD3C0", olive: "#E3D4B2" },
+  light:  { warm: "#EBC796", cool: "#E8B7B0", neutral: "#E2BFA5", olive: "#D6C396" },
+  medium: { warm: "#DDAA72", cool: "#D6958B", neutral: "#D0A27F", olive: "#BDA46F" },
+  tan:    { warm: "#C98B4E", cool: "#BC7468", neutral: "#BB8359", olive: "#A58A52" },
+  brown:  { warm: "#A9692F", cool: "#9A5648", neutral: "#9A6444", olive: "#82683A" },
+  deep:   { warm: "#824B20", cool: "#6E3A33", neutral: "#6F4430", olive: "#5A4627" },
+};
+
+function updateUndertoneSwatches() {
+  const picked = quizForm.querySelector('input[name="skin_depth"]:checked');
+  const depth = picked && UNDERTONE_SWATCHES[picked.value] ? picked.value : "medium";
+  document.querySelectorAll("[data-tint]").forEach((dot) => {
+    dot.style.background = UNDERTONE_SWATCHES[depth][dot.dataset.tint];
+  });
+}
+
+quizForm.querySelectorAll('input[name="skin_depth"]').forEach((input) => {
+  input.addEventListener("change", updateUndertoneSwatches);
+});
+updateUndertoneSwatches();
+
+// Auto-advance slightly on the single-choice quiz steps 1..7 (step 8 has preferences, so it stays manual)
+steps.slice(0, 7).forEach((stepEl, idx) => {
   stepEl.querySelectorAll('input[type="radio"]').forEach((input) => {
     input.addEventListener("change", () => {
       quizError.hidden = true;
@@ -140,8 +163,10 @@ function renderResults(data) {
 
   document.getElementById("profileOrb").style.background = profile.reference_hex;
   document.getElementById("profileHex").textContent = profile.reference_hex;
+  const cleanDepth = profile.skin_depth_label.split("/")[0].trim();
+  const cleanUndertone = profile.undertone_nuance.replace("-", " ");
   document.getElementById("profileHeading").textContent =
-    `${profile.skin_depth_label} \u00b7 ${profile.undertone_nuance}`;
+    `${profile.skin_depth_label} Skin \u00b7 ${profile.undertone_nuance} Undertone`;
   document.getElementById("profileSummary").textContent = profile.summary;
   document.getElementById("confidenceNum").textContent = `${profile.confidence}%`;
 
@@ -175,11 +200,13 @@ quizForm.addEventListener("submit", async (e) => {
 
   const formData = new FormData(quizForm);
   const payload = {
-    skin_depth: formData.get("skin_depth"),
-    vein_color: formData.get("vein_color"),
-    jewelry_preference: formData.get("jewelry_preference"),
-    sun_reaction: formData.get("sun_reaction"),
-    natural_cast: formData.get("natural_cast"),
+    skin_depth: formData.get("skin_depth") || "unsure",
+    foundation_range: formData.get("foundation_range") || "none",
+    sun_reaction: formData.get("sun_reaction") || "unsure",
+    face_vs_arm: formData.get("face_vs_arm") || "unsure",
+    undertone_cast: formData.get("undertone_cast") || "unsure",
+    white_vs_cream: formData.get("white_vs_cream") || "unsure",
+    lighting: formData.get("lighting") || "daylight",
     coverage_finish: formData.get("coverage_finish") || "natural_satin",
     lipstick_vibe: formData.get("lipstick_vibe") || "everyday_nude",
     user_notes: (formData.get("user_notes") || "").toString().trim(),
@@ -259,7 +286,7 @@ function polishPage() {
   });
 
   // friendlier copy
-  const hint = document.querySelector('.quiz-step[data-step="6"] .step-hint');
+  const hint = document.querySelector('.quiz-step[data-step="8"] .step-hint');
   if (hint) hint.textContent = "These preferences help us tailor your matches.";
 }
 

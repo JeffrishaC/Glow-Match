@@ -35,8 +35,8 @@
       <div class="hero-eyebrow">Camera-Free Online Shade Diagnosis</div>
       <h1>Discover Your Exact Skin Tone &amp; Undertone</h1>
       <p class="hero-subtitle">
-        No camera, no guesswork, and no prior brand knowledge needed. Answer six quick
-        questions about your bare skin and preferences—we’ll pinpoint your undertone and
+        No camera, no guesswork, and no prior brand knowledge needed. Answer seven quick
+        questions about your bare skin, then pick your finish and lip mood—we’ll pinpoint your undertone and
         instantly match you with your best-fit <strong>foundations</strong>,
         <strong>concealers</strong>, and <strong>lipsticks</strong>.
       </p>
@@ -51,165 +51,228 @@
     <section class="quiz-card" id="quizSection">
       <div class="quiz-header">
         <div class="step-meta">
-          <span class="step-label" id="stepLabel">Step 1 of 6</span>
+          <span class="step-label" id="stepLabel">Step 1 of 8</span>
           <span class="step-title-mini" id="stepCategoryLabel">Skin Depth</span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" id="progressFill" style="width: 16.67%;"></div>
+          <div class="progress-fill" id="progressFill" style="width: 12.5%;"></div>
         </div>
       </div>
 
       <form id="quizForm" novalidate>
-        <!-- Step 1: Skin Depth -->
-        <div class="quiz-step active" data-step="1" data-title="Skin Depth">
-          <h2>Which shade family looks closest to your bare skin in natural daylight?</h2>
-          <p class="step-hint">Look at your jawline or chest rather than the back of your hand.</p>
-          <div class="options-grid depth-grid">
+        <!-- Step 1 -->
+        <div class="quiz-step active" data-step="1" data-title="Skin Tone">
+          <h2>Look at your bare cheek or jawline near a window. Which shade looks closest to your skin?</h2>
+          <p class="step-hint">Pick the face whose skin looks closest to your jawline or cheek, ignoring hair and background.</p>
+          <div class="options-grid depth-grid face-grid">
             <label class="option-card">
-              <input type="radio" name="skin_depth" value="fair" required />
-              <span class="swatch-circle" style="background: #F5DFCC;"></span>
-              <span class="option-title">Fair / Porcelain</span>
-              <span class="option-desc">Very light skin, often translucent or burns quickly in sun.</span>
+              <input type="radio" name="skin_depth" value="fair" />
+              <img class="face-img" src="/static/img/fair.jpg" alt="Fair skin example" width="120" height="120" />
+              <span class="option-title">Fair</span>
+              <span class="option-desc">Very light, ivory, or porcelain skin</span>
             </label>
             <label class="option-card">
               <input type="radio" name="skin_depth" value="light" />
-              <span class="swatch-circle" style="background: #EBC3A6;"></span>
+              <img class="face-img" src="/static/img/light.jpg" alt="Light skin example" width="120" height="120" />
               <span class="option-title">Light</span>
-              <span class="option-desc">Light beige or ivory complexion with gentle warmth or rose.</span>
+              <span class="option-desc">Light skin with a soft cream or peach tone</span>
             </label>
             <label class="option-card">
               <input type="radio" name="skin_depth" value="medium" />
-              <span class="swatch-circle" style="background: #D7A482;"></span>
+              <img class="face-img" src="/static/img/medium.jpg" alt="Medium skin example" width="120" height="120" />
               <span class="option-title">Medium</span>
-              <span class="option-desc">Balanced sand, honey, or warm beige tones.</span>
+              <span class="option-desc">Light-to-medium beige or wheatish tone</span>
             </label>
             <label class="option-card">
               <input type="radio" name="skin_depth" value="tan" />
-              <span class="swatch-circle" style="background: #BD815E;"></span>
-              <span class="option-title">Tan / Rich Golden</span>
-              <span class="option-desc">Caramel, bronze, or sun-kissed deeper medium tones.</span>
+              <img class="face-img" src="/static/img/tan.jpg" alt="Tan skin example" width="120" height="120" />
+              <span class="option-title">Tan</span>
+              <span class="option-desc">Warm golden, honey, or caramel tone</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="skin_depth" value="brown" />
+              <img class="face-img" src="/static/img/brown.jpg" alt="Brown skin example" width="120" height="120" />
+              <span class="option-title">Brown</span>
+              <span class="option-desc">Rich almond, chestnut, or brown tone</span>
             </label>
             <label class="option-card">
               <input type="radio" name="skin_depth" value="deep" />
-              <span class="swatch-circle" style="background: #7F4F39;"></span>
-              <span class="option-title">Deep / Espresso</span>
-              <span class="option-desc">Rich cocoa, espresso, or mahogany complexions.</span>
+              <img class="face-img" src="/static/img/deep.jpg" alt="Deep skin example" width="120" height="120" />
+              <span class="option-title">Deep</span>
+              <span class="option-desc">Deep brown or espresso tone</span>
             </label>
           </div>
         </div>
 
-        <!-- Step 2: Vein Color -->
-        <div class="quiz-step" data-step="2" data-title="Vein Test">
-          <h2>Look at the veins on the inside of your wrist in daylight. What color do they appear?</h2>
-          <p class="step-hint">Vein tint reveals the underlying pigment beneath your surface skin.</p>
-          <div class="options-grid three-col">
+        <!-- Step 2 -->
+        <div class="quiz-step" data-step="2" data-title="Skin Tone">
+          <h2>If you have worn foundation or compact powder before, which shade range usually fits you?</h2>
+          <p class="step-hint">Think about the shade you usually pick off the shelf.</p>
+          <div class="options-grid two-col">
             <label class="option-card">
-              <input type="radio" name="vein_color" value="blue_purple" required />
-              <span class="swatch-pill" style="background: linear-gradient(135deg, #5271C4, #845EC2);"></span>
-              <span class="option-title">Blue or Purple</span>
-              <span class="option-desc">Indicates cool pink, red, or bluish undertones.</span>
+              <input type="radio" name="foundation_range" value="lightest" />
+              <span class="option-title">The very lightest shades on the shelf</span>
             </label>
             <label class="option-card">
-              <input type="radio" name="vein_color" value="green_olive" />
-              <span class="swatch-pill" style="background: linear-gradient(135deg, #4E8B6F, #7B9E4B);"></span>
-              <span class="option-title">Green or Olive</span>
-              <span class="option-desc">Indicates warm golden, yellow, or peachy undertones.</span>
+              <input type="radio" name="foundation_range" value="light" />
+              <span class="option-title">Light shades (near the lighter end)</span>
             </label>
             <label class="option-card">
-              <input type="radio" name="vein_color" value="mixed" />
-              <span class="swatch-pill" style="background: linear-gradient(135deg, #5271C4, #4E8B6F);"></span>
-              <span class="option-title">Mix of Both / Hard to Tell</span>
-              <span class="option-desc">Blue-green blend typical of balanced neutral undertones.</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Step 3: Jewelry -->
-        <div class="quiz-step" data-step="3" data-title="Metal Contrast">
-          <h2>Which jewelry metal instantly brightens your face?</h2>
-          <p class="step-hint">Think about which metal makes your skin look awake rather than dull.</p>
-          <div class="options-grid three-col">
-            <label class="option-card">
-              <input type="radio" name="jewelry_preference" value="silver" required />
-              <span class="swatch-pill" style="background: linear-gradient(135deg, #E2E6EC, #9BA5B4);"></span>
-              <span class="option-title">Silver / Platinum</span>
-              <span class="option-desc">Cool metals look crisp and luminous against your skin.</span>
+              <input type="radio" name="foundation_range" value="medium" />
+              <span class="option-title">Medium / middle shades</span>
             </label>
             <label class="option-card">
-              <input type="radio" name="jewelry_preference" value="gold" />
-              <span class="swatch-pill" style="background: linear-gradient(135deg, #F2D07E, #C4933F);"></span>
-              <span class="option-title">Yellow Gold</span>
-              <span class="option-desc">Warm gold harmonizes effortlessly with your glow.</span>
+              <input type="radio" name="foundation_range" value="medium_deep" />
+              <span class="option-title">Medium-to-deep shades (just past the middle)</span>
             </label>
             <label class="option-card">
-              <input type="radio" name="jewelry_preference" value="both" />
-              <span class="swatch-pill" style="background: linear-gradient(135deg, #D9DEE6, #DFB86C);"></span>
-              <span class="option-title">Both Look Equally Great</span>
-              <span class="option-desc">Rose gold, silver, and yellow gold all flatter you.</span>
+              <input type="radio" name="foundation_range" value="deep" />
+              <span class="option-title">Darker / deep shades (near the deeper end)</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="foundation_range" value="none" />
+              <span class="option-title">I don't wear foundation or compact</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="foundation_range" value="unsure" />
+              <span class="option-title">I'm not sure</span>
             </label>
           </div>
         </div>
 
-        <!-- Step 4: Sun Reaction -->
-        <div class="quiz-step" data-step="4" data-title="Sun Response">
-          <h2>How does your bare skin usually react after time in the sun?</h2>
-          <p class="step-hint">Melanin behavior helps confirm whether your undertone leans cool, warm, or neutral.</p>
-          <div class="options-grid three-col">
+        <!-- Step 3 -->
+        <div class="quiz-step" data-step="3" data-title="Skin Tone">
+          <h2>When you spend 30–60 minutes in strong sun without sunscreen, how does your bare skin react?</h2>
+          <p class="step-hint">This helps confirm how light or deep your skin is.</p>
+          <div class="options-grid two-col">
             <label class="option-card">
-              <input type="radio" name="sun_reaction" value="burns_easily" required />
+              <input type="radio" name="sun_reaction" value="always_burns" />
               <span class="option-icon">☀️</span>
-              <span class="option-title">Burns / Turns Pink Easily</span>
-              <span class="option-desc">Flushes red or burns before fading with little tan.</span>
-            </label>
-            <label class="option-card">
-              <input type="radio" name="sun_reaction" value="tans_easily" />
-              <span class="option-icon">✨</span>
-              <span class="option-title">Tans Smoothly to Golden</span>
-              <span class="option-desc">Rarely burns; develops a warm bronze or golden tan.</span>
+              <span class="option-title">Always burns or turns red, never tans</span>
             </label>
             <label class="option-card">
               <input type="radio" name="sun_reaction" value="burns_then_tans" />
               <span class="option-icon">🌤️</span>
-              <span class="option-title">Burns Slightly, Then Tans</span>
-              <span class="option-desc">Starts with mild redness that gradually settles into a tan.</span>
+              <span class="option-title">Usually burns first, then tans slightly</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="sun_reaction" value="sometimes_burns" />
+              <span class="option-icon">⛅</span>
+              <span class="option-title">Sometimes burns, tans slowly over time</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="sun_reaction" value="rarely_burns" />
+              <span class="option-icon">✨</span>
+              <span class="option-title">Rarely burns, tans easily</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="sun_reaction" value="never_burns" />
+              <span class="option-icon">🌞</span>
+              <span class="option-title">Never burns, just gets deeper brown</span>
             </label>
           </div>
         </div>
 
-        <!-- Step 5: Bare-Skin Cast -->
-        <div class="quiz-step" data-step="5" data-title="Natural Cast">
-          <h2>When wearing a plain white t-shirt with no makeup, what cast stands out on your face?</h2>
-          <p class="step-hint">White fabric acts like a bounce card for your true undertone.</p>
+        <!-- Step 4 -->
+        <div class="quiz-step" data-step="4" data-title="Skin Tone">
+          <h2>Compare your face to the inside of your arm (near your wrist or elbow). Is your face darker right now?</h2>
+          <p class="step-hint">Faces often get more sun than arms, so this helps us read your answers correctly.</p>
+          <div class="options-grid three-col">
+            <label class="option-card">
+              <input type="radio" name="face_vs_arm" value="noticeably_darker" />
+              <span class="option-title">Yes, noticeably darker than my inner arm</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="face_vs_arm" value="slightly_darker" />
+              <span class="option-title">A little darker than my inner arm</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="face_vs_arm" value="same" />
+              <span class="option-title">About the same shade</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="quiz-step" data-step="5" data-title="Undertone">
+          <h2>Look at the bare skin on your jaw or inner arm in daylight. Which color tint do you notice most?</h2>
+          <p class="step-hint">Look for the tint under the surface colour, not how light or dark you are.</p>
           <div class="options-grid two-col">
             <label class="option-card">
-              <input type="radio" name="natural_cast" value="pink_rosy" required />
-              <span class="swatch-circle" style="background: #E8A6A8;"></span>
-              <span class="option-title">Rosy, Pink, or Cool Redness</span>
-              <span class="option-desc">Natural flush leans berry, pink, or cool porcelain.</span>
+              <input type="radio" name="undertone_cast" value="warm" />
+              <span class="swatch-circle" data-tint="warm" style="background: #DDAA72;"></span>
+              <span class="option-title">Golden, peachy, or yellow</span>
+              <span class="option-desc">Warm</span>
             </label>
             <label class="option-card">
-              <input type="radio" name="natural_cast" value="golden_peach" />
-              <span class="swatch-circle" style="background: #E8BC80;"></span>
-              <span class="option-title">Golden, Peachy, or Warm Yellow</span>
-              <span class="option-desc">Warm honey, apricot, or golden glow stands out.</span>
+              <input type="radio" name="undertone_cast" value="cool" />
+              <span class="swatch-circle" data-tint="cool" style="background: #D6958B;"></span>
+              <span class="option-title">Pink, rosy, or reddish</span>
+              <span class="option-desc">Cool</span>
             </label>
             <label class="option-card">
-              <input type="radio" name="natural_cast" value="olive_muted" />
-              <span class="swatch-circle" style="background: #C5B387;"></span>
-              <span class="option-title">Olive / Muted Green-Golden</span>
-              <span class="option-desc">Foundations often look too orange or too pink on you.</span>
+              <input type="radio" name="undertone_cast" value="neutral" />
+              <span class="swatch-circle" data-tint="neutral" style="background: #D0A27F;"></span>
+              <span class="option-title">A balanced mix of both</span>
+              <span class="option-desc">Neutral</span>
             </label>
             <label class="option-card">
-              <input type="radio" name="natural_cast" value="balanced_neutral" />
-              <span class="swatch-circle" style="background: #DEC0AB;"></span>
-              <span class="option-title">Balanced Beige / Even Tone</span>
-              <span class="option-desc">Neither strongly pink nor strongly yellow.</span>
+              <input type="radio" name="undertone_cast" value="olive" />
+              <span class="swatch-circle" data-tint="olive" style="background: #BDA46F;"></span>
+              <span class="option-title">Slightly greenish or muted</span>
+              <span class="option-desc">Olive</span>
             </label>
           </div>
         </div>
 
-        <!-- Step 6: Finish, Lipstick Vibe & Notes -->
-        <div class="quiz-step" data-step="6" data-title="Finish &amp; Vibe">
+        <!-- Step 6 -->
+        <div class="quiz-step" data-step="6" data-title="Undertone">
+          <h2>When you wear pure bright white vs. off-white/cream clothing near your face, which one makes your skin look brighter and fresher?</h2>
+          <p class="step-hint">Hold each colour up near your face in daylight if you can.</p>
+          <div class="options-grid three-col">
+            <label class="option-card">
+              <input type="radio" name="white_vs_cream" value="warm" />
+              <span class="option-title">Off-white, cream, or warm beige looks better</span>
+              <span class="option-desc">Warm undertone</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="white_vs_cream" value="cool" />
+              <span class="option-title">Pure bright white looks crisp and flattering</span>
+              <span class="option-desc">Cool undertone</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="white_vs_cream" value="neutral" />
+              <span class="option-title">Both pure white and cream look equally good</span>
+              <span class="option-desc">Neutral undertone</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="quiz-step" data-step="7" data-title="Profile Clarity">
+          <h2>Under what conditions are you answering these questions right now?</h2>
+          <p class="step-hint">This does not change your shade. It only helps us judge how accurate your lighting is.</p>
+          <div class="options-grid three-col">
+            <label class="option-card">
+              <input type="radio" name="lighting" value="daylight" />
+              <span class="option-title">Near a window in natural daylight</span>
+              <span class="option-desc">Bare skin</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="lighting" value="indoor" />
+              <span class="option-title">Under indoor room lights</span>
+              <span class="option-desc">Tube light or similar</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="lighting" value="makeup_memory" />
+              <span class="option-title">Answering from memory</span>
+              <span class="option-desc">Wearing makeup right now</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 8: Finish, Lipstick Vibe & Notes -->
+        <div class="quiz-step" data-step="8" data-title="Finish &amp; Vibe">
           <h2>Personalize your finish, lip mood, and any skin notes</h2>
           <p class="step-hint">Our AI consultant uses these preferences to tailor your matches.</p>
 
@@ -299,8 +362,8 @@
           </div>
           <div class="profile-copy">
             <div class="profile-kicker">
-              <span>Your Diagnosed Complexion</span>
-              <span class="llm-badge" id="llmBadge">Groq AI Guided</span>
+              <span>YOUR SKIN TONE &amp; UNDERTONE</span>
+              <span class="llm-badge" id="llmBadge">Expert matched</span>
             </div>
             <h2 id="profileHeading">Medium — Warm-Golden Undertone</h2>
             <p id="profileSummary"></p>

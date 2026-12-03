@@ -37,15 +37,20 @@ def interpret_quiz_nuance(answers: QuizAnswers) -> Tuple[Optional[Dict[str, obje
         "(e.g., Warm-Golden, Warm-Olive, Cool-Rosy, Neutral-Balanced, Neutral-Olive) and extract "
         "helpful formula keywords that exist in makeup product descriptions (e.g., matte, dewy, hydrating, "
         "oil-free, lightweight, full coverage, olive, creamy, sheer). "
+        "Answers of 'unsure' or 'none' mean the user could not tell, so treat them as no signal. "
+        "If 'lighting' is 'indoor' or 'makeup_memory', the answers are less reliable: prefer the more "
+        "conservative, neutral-leaning nuance when signals conflict. "
         "Return strict JSON with keys: 'undertone_nuance' (string) and 'priority_keywords' (list of 2-4 lowercase words)."
     )
 
     user_payload = {
         "skin_depth": answers.skin_depth,
-        "vein_color": answers.vein_color,
-        "jewelry_preference": answers.jewelry_preference,
+        "foundation_range": answers.foundation_range,
         "sun_reaction": answers.sun_reaction,
-        "natural_cast": answers.natural_cast,
+        "face_vs_arm": answers.face_vs_arm,
+        "undertone_cast": answers.undertone_cast,
+        "white_vs_cream": answers.white_vs_cream,
+        "lighting": answers.lighting,
         "coverage_finish": answers.coverage_finish,
         "lipstick_vibe": answers.lipstick_vibe,
         "user_notes": answers.user_notes or "",
@@ -72,6 +77,14 @@ def interpret_quiz_nuance(answers: QuizAnswers) -> Tuple[Optional[Dict[str, obje
     return None, False
 
 
+def _lighting_tip(answers: QuizAnswers) -> Optional[str]:
+    if answers.lighting == "indoor":
+        return "You answered under indoor lights, which can shift how skin looks. Re-check your shade near a window in daylight before you buy."
+    if answers.lighting == "makeup_memory":
+        return "You answered while wearing makeup or from memory, so retake the quiz with bare skin in daylight for the most accurate shade."
+    return None
+
+
 def _fallback_advice(
     profile: SkinProfile,
     answers: QuizAnswers,
@@ -79,12 +92,14 @@ def _fallback_advice(
     concealers: List[ProductRecommendation],
     lipsticks: List[ProductRecommendation],
 ) -> Tuple[str, Dict[str, str], List[str]]:
+    clean_depth = profile.skin_depth_label.split("/")[0].strip().lower()
+    clean_undertone = profile.undertone_nuance.replace("-", " ").lower()
     summary = (
-        f"Based on your camera-free quiz answers, you have a {profile.skin_depth_label.lower()} "
-        f"skin tone with {profile.undertone_nuance.lower()} ({profile.undertone}) undertones. "
-        f"Your matched base and lip shades avoid chalky or overly orange/ashy casts by aligning "
-        f"with your natural warmth-to-coolness balance."
+        f"Based on your answers, you have a {clean_depth} skin tone "
+        f"with a {clean_undertone} undertone. We picked makeup shades that blend "
+        f"naturally into your skin without looking too grey or too bright."
     )
+
 
     reasons: Dict[str, str] = {}
     for p in foundations:
@@ -110,6 +125,9 @@ def _fallback_advice(
         "Apply your concealer slightly brighter only under the inner corners, and match your foundation along the jawline for a seamless blend.",
         f"Pair your {answers.coverage_finish.replace('_', ' ')} base with '{lipsticks[0].best_shade.colour_name if lipsticks else 'your matched lip shade'}' for a cohesive, balanced look.",
     ]
+    lighting_tip = _lighting_tip(answers)
+    if lighting_tip:
+        tips.append(lighting_tip)
     return summary, reasons, tips
 
 
@@ -153,15 +171,17 @@ def generate_personalized_advice(
     )
 
     system_prompt = (
-        "You are an expert online makeup shade consultant. The user took a camera-free quiz "
-        "and does NOT know the products in our database beforehand. Do NOT mention URLs or images. "
-        "Only reference the exact products and shade names provided in the input JSON. "
+        "You are a friendly online makeup shade helper. Use simple, everyday words that anyone "
+        "of any age can easily understand—avoid technical beauty jargon like 'ashy casts' or 'undertone balance'. "
+        "The user took a camera-free quiz and does NOT know the products in our database beforehand. "
+        "Do NOT mention URLs or images. Only reference the exact products and shade names provided in the input JSON. "
         "Return strict JSON with keys:\n"
-        "- 'profile_summary': 2 concise sentences explaining their diagnosed skin depth and undertone.\n"
+        "- 'profile_summary': 2 short, simple sentences explaining their skin tone and undertone.\n"
         "- 'product_reasons': object mapping each product 'id' (string) to a 1-2 sentence explanation "
-        "of what the product is, why its matched shade works for their skin tone/undertone, and its finish.\n"
-        "- 'routine_tips': array of exactly 3 short, practical tips for wearing this foundation, concealer, and lipstick together."
+        "in plain English of what the product is and why its shade fits their skin.\n"
+        "- 'routine_tips': array of exactly 3 short, easy-to-follow tips for wearing this foundation, concealer, and lipstick together."
     )
+
 
     user_payload = {
         "diagnosed_profile": {
@@ -170,6 +190,8 @@ def generate_personalized_advice(
             "undertone_nuance": profile.undertone_nuance,
             "coverage_finish": answers.coverage_finish,
             "lipstick_vibe": answers.lipstick_vibe,
+            "profile_clarity_percent": profile.confidence,
+            "answer_conditions": answers.lighting,
             "user_notes": answers.user_notes or "",
         },
         "matched_products": matched_items,
@@ -209,6 +231,9 @@ def generate_personalized_advice(
             if isinstance(raw_tips, list) and len(raw_tips) >= 1
             else fb_tips
         )
+        lighting_tip = _lighting_tip(answers)
+        if lighting_tip and lighting_tip not in final_tips:
+            final_tips = final_tips + [lighting_tip]
         return final_summary, final_reasons, final_tips, True, model
     except Exception:
         summary, reasons, tips = _fallback_advice(

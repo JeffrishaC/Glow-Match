@@ -14,6 +14,18 @@
   --radius-lg: 24px;
   --radius-md: 16px;
 }
+.glitter-bg {
+  background-color: var(--bg);
+  background-image: 
+    /* Crisp white highlights */
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 1px, transparent 1px),
+    /* Warm rose-gold & champagne flecks */
+    radial-gradient(circle, rgba(212, 163, 144, 0.6) 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(235, 184, 155, 0.8) 1px, transparent 1.5px);
+  background-size: 55px 55px, 37px 37px, 73px 73px, 43px 43px;
+  background-position: 0 0, 18px 24px, 31px 11px, 7px 39px;
+}
 
 * {
   box-sizing: border-box;
@@ -23,7 +35,14 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: 
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(196, 132, 110, 0.8) 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(235, 184, 155, 0.9) 1.2px, transparent 1.8px);
+  background-size: 55px 55px, 37px 37px, 73px 73px, 43px 43px;
+  background-position: 0 0, 18px 24px, 31px 11px, 7px 39px;
   color: var(--ink);
   line-height: 1.55;
   position: relative;
@@ -261,7 +280,7 @@ body {
 }
 
 .depth-grid {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .three-col {
@@ -918,4 +937,42 @@ textarea:focus {
 
 .more-info[open] summary::after {
   content: "\2212";
+}
+
+/* ---- Q1 face photos: 2 rows x 3 columns ---- */
+.face-grid,
+.options-grid.depth-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.face-grid .option-card,
+.options-grid.depth-grid .option-card {
+  align-items: center;
+  text-align: center;
+  padding: 16px 12px 18px;
+}
+
+.face-img {
+  width: 120px;
+  height: 120px;
+  border-radius: 14px;
+  object-fit: cover;
+  display: block;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 14px rgba(48, 28, 22, 0.18);
+}
+
+.option-card:has(input:checked) .face-img {
+  box-shadow: 0 0 0 3px var(--accent), 0 6px 16px rgba(48, 28, 22, 0.22);
+}
+
+@media (max-width: 720px) {
+  .face-grid,
+  .options-grid.depth-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .face-img {
+    width: 100px;
+    height: 100px;
+  }
 }

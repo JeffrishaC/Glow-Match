@@ -2,21 +2,36 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
-SkinDepth = Literal["fair", "light", "medium", "tan", "deep"]
-VeinColor = Literal["blue_purple", "green_olive", "mixed"]
-JewelryPref = Literal["silver", "gold", "both"]
-SunReaction = Literal["burns_easily", "tans_easily", "burns_then_tans"]
-NaturalCast = Literal["pink_rosy", "golden_peach", "olive_muted", "balanced_neutral"]
+SkinDepth = Literal["fair", "light", "medium", "tan", "brown", "deep", "unsure"]
+FoundationRange = Literal["lightest", "light", "medium", "medium_deep", "deep", "none", "unsure"]
+SunReaction = Literal[
+    "always_burns",
+    "burns_then_tans",
+    "sometimes_burns",
+    "rarely_burns",
+    "never_burns",
+    "unsure",
+]
+FaceVsArm = Literal["noticeably_darker", "slightly_darker", "same", "unsure"]
+UndertoneCast = Literal["warm", "cool", "neutral", "olive", "unsure"]
+WhiteVsCream = Literal["warm", "cool", "neutral", "unsure"]
+Lighting = Literal["daylight", "indoor", "makeup_memory"]
 CoverageFinish = Literal["sheer_dewy", "natural_satin", "full_matte"]
 LipstickVibe = Literal["everyday_nude", "rosy_berry", "bold_statement"]
 
 
 class QuizAnswers(BaseModel):
-    skin_depth: SkinDepth
-    vein_color: VeinColor
-    jewelry_preference: JewelryPref
-    sun_reaction: SunReaction
-    natural_cast: NaturalCast
+    # Skin tone (Q1-Q4)
+    skin_depth: SkinDepth = "unsure"
+    foundation_range: FoundationRange = "none"
+    sun_reaction: SunReaction = "unsure"
+    face_vs_arm: FaceVsArm = "unsure"
+    # Undertone (Q5-Q6)
+    undertone_cast: UndertoneCast = "unsure"
+    white_vs_cream: WhiteVsCream = "unsure"
+    # Profile clarity (Q7)
+    lighting: Lighting = "daylight"
+    # Preferences (Step 8)
     coverage_finish: CoverageFinish = "natural_satin"
     lipstick_vibe: LipstickVibe = "everyday_nude"
     user_notes: Optional[str] = Field(default="", max_length=400)
