@@ -1,5 +1,5 @@
 :root {
-  --bg: #F7E2D8;
+  --bg: #FADBE0;
   --surface: #ffffff;
   --surface-soft: #f5ede6;
   --ink: #231a18;
@@ -976,3 +976,119 @@ textarea:focus {
     height: 100px;
   }
 }
+
+/* ---- Q2 foundation shade cards: picture + wording ---- */
+.found-card {
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.found-img {
+  height: 60px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+  mix-blend-mode: multiply;   /* hides the image's white background */
+}
+
+@media (max-width: 720px) {
+  .found-img {
+    height: 48px;
+  }
+}
+
+/* ---- Q3 sun reaction cards: cheek photo + wording ---- */
+.sun-card {
+  gap: 12px;
+}
+
+.sun-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 3px 10px rgba(48, 28, 22, 0.16);
+}
+
+@media (max-width: 720px) {
+  .sun-img {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* ---- Picture + wording option cards (Q4, Q6, Q7, Step 8) ---- */
+.opt-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+  box-shadow: 0 3px 10px rgba(48, 28, 22, 0.16);
+}
+
+.pic-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* picture on the left, wording on the right (Q6, Q7) */
+.pic-left {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+/* wording on the left, picture on the right (Step 8) */
+.pic-right {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pic-right .opt-img {
+  width: 64px;
+  height: 64px;
+}
+
+/* picture on top, wording below (Q4) */
+.pic-top {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pic-top .opt-img {
+  width: 84px;
+  height: 84px;
+}
+
+@media (max-width: 720px) {
+  .pic-left .opt-img { width: 60px; height: 60px; }
+  .pic-top .opt-img { width: 72px; height: 72px; }
+  .pic-right .opt-img { width: 56px; height: 56px; }
+}
+
+/* ---- Q5 inner-arm photos (change with the skin depth picked in Q1) ---- */
+.arm-card {
+  gap: 10px;
+}
+
+.arm-img {
+  width: 100%;
+  aspect-ratio: 560 / 256;
+  height: auto;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+}
+

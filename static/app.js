@@ -61,21 +61,24 @@ nextBtn.addEventListener("click", () => {
   }
 });
 
-// ---- Undertone swatches follow the skin depth chosen in Q1 ----
-const UNDERTONE_SWATCHES = {
-  fair:   { warm: "#F3D9B8", cool: "#F2CFC9", neutral: "#EDD3C0", olive: "#E3D4B2" },
-  light:  { warm: "#EBC796", cool: "#E8B7B0", neutral: "#E2BFA5", olive: "#D6C396" },
-  medium: { warm: "#DDAA72", cool: "#D6958B", neutral: "#D0A27F", olive: "#BDA46F" },
-  tan:    { warm: "#C98B4E", cool: "#BC7468", neutral: "#BB8359", olive: "#A58A52" },
-  brown:  { warm: "#A9692F", cool: "#9A5648", neutral: "#9A6444", olive: "#82683A" },
-  deep:   { warm: "#824B20", cool: "#6E3A33", neutral: "#6F4430", olive: "#5A4627" },
-};
+// ---- Undertone arm photos follow the skin depth chosen in Q1 ----
+// Images live in /static/img/undertone/{depth}_{tint}.jpg  (6 depths x 4 tints = 24 files)
+const DEPTHS = ["fair", "light", "medium", "tan", "brown", "deep"];
+const TINTS = ["warm", "cool", "neutral", "olive"];
+const armSrc = (depth, tint) => `/static/img/undertone/${depth}_${tint}.jpg`;
+
+// preload all 24 so switching depth is instant
+DEPTHS.forEach((d) =>
+  TINTS.forEach((t) => {
+    new Image().src = armSrc(d, t);
+  })
+);
 
 function updateUndertoneSwatches() {
   const picked = quizForm.querySelector('input[name="skin_depth"]:checked');
-  const depth = picked && UNDERTONE_SWATCHES[picked.value] ? picked.value : "medium";
-  document.querySelectorAll("[data-tint]").forEach((dot) => {
-    dot.style.background = UNDERTONE_SWATCHES[depth][dot.dataset.tint];
+  const depth = picked && DEPTHS.includes(picked.value) ? picked.value : "medium";
+  document.querySelectorAll("img[data-tint]").forEach((img) => {
+    img.src = armSrc(depth, img.dataset.tint);
   });
 }
 
