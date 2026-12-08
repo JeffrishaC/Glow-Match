@@ -24,11 +24,11 @@ class QuizAnswers(BaseModel):
     # Skin tone (Q1-Q4)
     skin_depth: SkinDepth = "unsure"
     foundation_range: FoundationRange = "none"
-    sun_reaction: SunReaction = "unsure"
-    face_vs_arm: FaceVsArm = "unsure"
+    sun_reaction: Optional[SunReaction] = None  # None = question was skipped (not the same as "unsure")
+    face_vs_arm: Optional[FaceVsArm] = None  # None = skipped
     # Undertone (Q5-Q6)
     undertone_cast: UndertoneCast = "unsure"
-    white_vs_cream: WhiteVsCream = "unsure"
+    white_vs_cream: Optional[WhiteVsCream] = None  # None = skipped
     # Profile clarity (Q7)
     lighting: Lighting = "daylight"
     # Preferences (Step 8)

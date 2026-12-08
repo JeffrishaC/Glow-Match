@@ -27,9 +27,11 @@ BestFit/
 │   ├── models.py                # Pydantic request/response validation schemas
 │   └── services/
 │       ├── dataset_loader.py    # Loads and indexes products.csv into memory
+│       ├── quiz_engine.py       # Reads quiz.json and picks the next question
 │       ├── matcher.py           # Depth resolution, undertone voting, CIELAB conversion, and ΔE scoring
 │       └── groq_advisor.py      # Groq LLM integration for personalized copy & tips
 ├── data/
+│   ├── quiz.json                # The quiz script: questions, options, images, ask_if / show_if rules
 │   └── products.csv             # Local makeup product catalog with shade hex values
 ├── static/
 │   ├── index.html               # 8-step quiz (7 questions + preferences) & results interface

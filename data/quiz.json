@@ -1,0 +1,217 @@
+{
+  "rules": {
+    "foundation_matches_depth": { "any_of": [
+      { "skin_depth": ["fair"],          "foundation_range": ["lightest"] },
+      { "skin_depth": ["light"],         "foundation_range": ["light"] },
+      { "skin_depth": ["medium"],        "foundation_range": ["medium"] },
+      { "skin_depth": ["tan"],           "foundation_range": ["medium_deep"] },
+      { "skin_depth": ["brown", "deep"], "foundation_range": ["deep"] }
+    ] },
+    "foundation_conflicts_depth": { "any_of": [
+      { "skin_depth": ["medium"], "foundation_range": ["lightest"] },
+      { "skin_depth": ["tan"],    "foundation_range": ["light"] },
+      { "skin_depth": ["brown"],  "foundation_range": ["medium"] },
+      { "skin_depth": ["deep"],   "foundation_range": ["medium_deep"] }
+    ] },
+    "sun_conflicts_depth": { "any_of": [
+      { "skin_depth": ["fair"],   "sun_reaction": ["sometimes_burns"] },
+      { "skin_depth": ["light"],  "sun_reaction": ["rarely_burns"] },
+      { "skin_depth": ["medium"], "sun_reaction": ["always_burns", "never_burns"] },
+      { "skin_depth": ["tan"],    "sun_reaction": ["burns_then_tans"] },
+      { "skin_depth": ["brown"],  "sun_reaction": ["sometimes_burns"] },
+      { "skin_depth": ["deep"],   "sun_reaction": ["rarely_burns"] }
+    ] },
+    "tans_easily": { "sun_reaction": ["rarely_burns", "never_burns"] },
+    "lighter_skin": { "skin_depth": ["fair", "light", "medium"] },
+    "deeper_skin":  { "skin_depth": ["tan", "brown", "deep"] },
+    "warm_tone": { "any_of": [
+      { "undertone_cast": ["warm"] },
+      { "undertone_cast": ["neutral", "olive"], "white_vs_cream": ["warm"] }
+    ] },
+    "cool_tone": { "any_of": [
+      { "undertone_cast": ["cool"] },
+      { "undertone_cast": ["neutral", "olive"], "white_vs_cream": ["cool"] }
+    ] },
+    "balanced_tone": { "not": { "any_of": [ { "ref": "warm_tone" }, { "ref": "cool_tone" } ] } }
+  },
+
+  "questions": [
+    {
+      "id": "skin_depth",
+      "section": "Skin Tone",
+      "text": "Look at your bare cheek or jawline near a window. Which shade looks closest to your skin?",
+      "hint": "Pick the face whose skin looks closest to your jawline or cheek, ignoring hair and background.",
+      "layout": "face_grid",
+      "options": [
+        { "value": "fair",   "label": "Fair",   "desc": "Very light, ivory, or porcelain skin",       "image": "fair.jpg" },
+        { "value": "light",  "label": "Light",  "desc": "Light skin with a soft cream or peach tone", "image": "light.jpg" },
+        { "value": "medium", "label": "Medium", "desc": "Light-to-medium beige or wheatish tone",     "image": "medium.jpg" },
+        { "value": "tan",    "label": "Tan",    "desc": "Warm golden, honey, or caramel tone",        "image": "tan.jpg" },
+        { "value": "brown",  "label": "Brown",  "desc": "Rich almond, chestnut, or brown tone",       "image": "brown.jpg" },
+        { "value": "deep",   "label": "Deep",   "desc": "Deep brown or espresso tone",                "image": "deep.jpg" }
+      ]
+    },
+    {
+      "id": "foundation_range",
+      "section": "Skin Tone",
+      "text": "If you use foundation or face powder, which color usually matches your skin?",
+      "hint": "Think about the color you normally buy at the store.",
+      "layout": "photo_card",
+      "options": [
+        { "value": "lightest",    "label": "Very Light Shade",   "image": "foundation/lightest.jpg",
+          "show_if": { "skin_depth": ["fair", "light", "medium"] } },
+        { "value": "light",       "label": "Light Shade",        "image": "foundation/light.jpg",
+          "show_if": { "skin_depth": ["fair", "light", "medium", "tan"] } },
+        { "value": "medium",      "label": "Medium Shade",       "image": "foundation/medium.jpg",
+          "show_if": { "skin_depth": ["light", "medium", "tan", "brown"] } },
+        { "value": "medium_deep", "label": "Medium-Dark Shade",  "image": "foundation/medium_deep.jpg",
+          "show_if": { "skin_depth": ["medium", "tan", "brown", "deep"] } },
+        { "value": "deep",        "label": "Dark Shade",         "image": "foundation/deep.jpg",
+          "show_if": { "skin_depth": ["tan", "brown", "deep"] } },
+        { "value": "none",        "label": "I don't wear foundation or compact", "image": "foundation/none.jpg" },
+        { "value": "unsure",      "label": "I'm not sure",       "image": "foundation/unsure.jpg" }
+      ]
+    },
+    {
+      "id": "sun_reaction",
+      "section": "Skin Tone",
+      "text": "When you spend 30–60 minutes in strong sun without sunscreen, how does your bare skin react?",
+      "hint": "This helps confirm how light or deep your skin is.",
+      "layout": "sun_card",
+      "ask_if": { "not": { "ref": "foundation_matches_depth" } },
+      "options": [
+        { "value": "always_burns",    "label": "Always burns or turns red, never tans",   "image": "sun/always_burns.png",
+          "show_if": { "skin_depth": ["fair", "light", "medium"] } },
+        { "value": "burns_then_tans", "label": "Usually burns first, then tans slightly", "image": "sun/burns_then_tans.png",
+          "show_if": { "skin_depth": ["fair", "light", "medium", "tan"] } },
+        { "value": "sometimes_burns", "label": "Sometimes burns, tans slowly over time",  "image": "sun/sometimes_burns.png",
+          "show_if": { "skin_depth": ["fair", "light", "medium", "tan", "brown"] } },
+        { "value": "rarely_burns",    "label": "Rarely burns, tans easily",               "image": "sun/rarely_burns.png",
+          "show_if": { "skin_depth": ["light", "medium", "tan", "brown", "deep"] } },
+        { "value": "never_burns",     "label": "Never burns, just gets deeper brown",     "image": "sun/never_burns.png",
+          "show_if": { "skin_depth": ["medium", "tan", "brown", "deep"] } }
+      ]
+    },
+    {
+      "id": "face_vs_arm",
+      "section": "Skin Tone",
+      "text": "Compare your face to the inside of your arm (near your wrist or elbow). Is your face darker right now?",
+      "hint": "Faces often get more sun than arms, so this helps us read your answers correctly.",
+      "layout": "photo_top",
+      "ask_if": { "any_of": [
+        { "ref": "tans_easily" },
+        { "ref": "sun_conflicts_depth" },
+        { "ref": "foundation_conflicts_depth" }
+      ] },
+      "options": [
+        { "value": "noticeably_darker", "label": "Yes, noticeably darker than my inner arm", "image": "options/q4_noticeably_darker.png" },
+        { "value": "slightly_darker",   "label": "A little darker than my inner arm",        "image": "options/q4_slightly_darker.png" },
+        { "value": "same",              "label": "About the same shade",                     "image": "options/q4_same.png" }
+      ]
+    },
+    {
+      "id": "undertone_cast",
+      "section": "Undertone",
+      "text": "Look at the inside of your arm in daylight. Which color shade looks closest to your skin?",
+      "hint": "Just look at the natural hint of color—yellow, pink, or a mix of both.",
+      "layout": "arm_photo",
+      "options": [
+        { "value": "warm",    "label": "Golden, peachy, or yellow",  "desc": "Warm",    "image": "undertone/{skin_depth}_warm.jpg" },
+        { "value": "cool",    "label": "Pink, rosy, or reddish",     "desc": "Cool",    "image": "undertone/{skin_depth}_cool.jpg" },
+        { "value": "neutral", "label": "A balanced mix of both",     "desc": "Neutral", "image": "undertone/{skin_depth}_neutral.jpg" },
+        { "value": "olive",   "label": "Slightly greenish or muted", "desc": "Olive",   "image": "undertone/{skin_depth}_olive.jpg" }
+      ]
+    },
+    {
+      "id": "white_vs_cream",
+      "section": "Undertone",
+      "text": "When you wear pure bright white vs. off-white/cream clothing near your face, which one makes your skin look brighter and fresher?",
+      "hint": "Hold each colour up near your face in daylight if you can.",
+      "layout": "photo_left",
+      "ask_if": { "undertone_cast": ["neutral", "olive"] },
+      "options": [
+        { "value": "warm",    "label": "Off-white, cream, or warm beige looks better",  "desc": "Warm undertone",    "image": "options/q6_warm.png" },
+        { "value": "cool",    "label": "Pure bright white looks crisp and flattering",  "desc": "Cool undertone",    "image": "options/q6_cool.png" },
+        { "value": "neutral", "label": "Both pure white and cream look equally good",   "desc": "Neutral undertone", "image": "options/q6_neutral.png" }
+      ]
+    },
+    {
+      "id": "lighting",
+      "section": "Profile Clarity",
+      "text": "Under what conditions are you answering these questions right now?",
+      "hint": "This does not change your shade. It only helps us judge how accurate your lighting is.",
+      "layout": "photo_left",
+      "options": [
+        { "value": "daylight",      "label": "Near a window in natural daylight", "desc": "Bare skin",                "image": "options/q7_daylight.png" },
+        { "value": "indoor",        "label": "Under indoor room lights",          "desc": "Tube light or similar",    "image": "options/q7_indoor.png" },
+        { "value": "makeup_memory", "label": "Answering from memory",             "desc": "Wearing makeup right now", "image": "options/q7_makeup_memory.png" }
+      ]
+    },
+    {
+      "id": "coverage_finish",
+      "section": "Finish & Vibe",
+      "text": "Which finish do you want from your foundation and concealer?",
+      "hint": "These preferences help us tailor your matches.",
+      "layout": "photo_right",
+      "options": [
+        { "value": "sheer_dewy",    "label": "Light & Dewy",        "desc": "Feels very light with a healthy, moist shine.",              "image": "options/finish_sheer_dewy.png" },
+        { "value": "natural_satin", "label": "Natural & Even",      "desc": "Evens out skin tone without feeling heavy or looking shiny.", "image": "options/finish_natural_satin.png", "default": true },
+        { "value": "full_matte",    "label": "Full Cover & Matte",  "desc": "Hides spots well and keeps skin completely oil-free.",        "image": "options/finish_full_matte.png" }
+      ]
+    },
+    {
+      "id": "lipstick_vibe",
+      "section": "Finish & Vibe",
+      "text": "What lipstick mood do you like?",
+      "hint": "These preferences help us tailor your matches.",
+      "layout": "photo_right",
+      "options": [
+        { "value": "everyday_nude",  "label": "Soft & Natural", "desc": { "first": [
+          { "when": { "ref": ["warm_tone", "lighter_skin"] }, "text": "Soft peach and warm nude shades close to your natural lip color." },
+          { "when": { "ref": ["warm_tone", "deeper_skin"] }, "text": "Warm caramel, toffee and cinnamon nudes close to your natural lip color." },
+          { "when": { "ref": ["cool_tone", "lighter_skin"] }, "text": "Soft pink-beige and rosy nude shades close to your natural lip color." },
+          { "when": { "ref": ["cool_tone", "deeper_skin"] }, "text": "Mauve-brown and cool chocolate nudes close to your natural lip color." },
+          { "when": { "ref": ["balanced_tone", "lighter_skin"] }, "text": "Balanced beige-pink nudes close to your natural lip color." },
+          { "when": { "ref": ["balanced_tone", "deeper_skin"] }, "text": "Soft brown and muted terracotta nudes close to your natural lip color." },
+          { "text": "Gentle colors close to your natural lip shade." }
+        ] },      "image": "options/lip_everyday_nude.png", "default": true },
+        { "value": "rosy_berry",     "label": "Pinks & Plums",  "desc": { "first": [
+          { "when": { "ref": ["warm_tone", "lighter_skin"] }, "text": "Peachy pinks, coral-rose and warm berry shades." },
+          { "when": { "ref": ["warm_tone", "deeper_skin"] }, "text": "Rich raspberry, brick-rose and warm plum shades." },
+          { "when": { "ref": ["cool_tone", "lighter_skin"] }, "text": "Cool rose, bubblegum pink and soft berry shades." },
+          { "when": { "ref": ["cool_tone", "deeper_skin"] }, "text": "Deep fuchsia, cool plum and wine-berry shades." },
+          { "when": { "ref": ["balanced_tone", "lighter_skin"] }, "text": "Dusty rose, true pink and soft berry shades." },
+          { "when": { "ref": ["balanced_tone", "deeper_skin"] }, "text": "Rosewood, berry and balanced plum shades." },
+          { "text": "Classic rose, pink, and soft purple-berry shades." }
+        ] },   "image": "options/lip_rosy_berry.png" },
+        { "value": "bold_statement", "label": "Bright & Rich",  "desc": { "first": [
+          { "when": { "ref": ["warm_tone", "lighter_skin"] }, "text": "Orange-reds, coral and warm brick shades." },
+          { "when": { "ref": ["warm_tone", "deeper_skin"] }, "text": "Bold tomato red, burnt orange and warm brick shades." },
+          { "when": { "ref": ["cool_tone", "lighter_skin"] }, "text": "Blue-based reds, cherry and deep raspberry shades." },
+          { "when": { "ref": ["cool_tone", "deeper_skin"] }, "text": "Blue-red, deep wine and rich burgundy shades." },
+          { "when": { "ref": ["balanced_tone", "lighter_skin"] }, "text": "True reds, bright coral and deep rose shades." },
+          { "when": { "ref": ["balanced_tone", "deeper_skin"] }, "text": "True red, brick and deep maroon shades." },
+          { "text": "Bold reds, bright oranges, and deep maroon shades." }
+        ] },  "image": "options/lip_bold_statement.png" }
+      ]
+    },
+    {
+      "id": "user_notes",
+      "section": "Finish & Vibe",
+      "text": "Anything else we should know about your skin?",
+      "hint": { "all": [
+        { "text": "Optional. This helps the AI refine your picks." },
+        { "when": { "ref": "lighter_skin" }, "text": "Tell us if shades tend to look too dark or leave a visible line at your jaw." },
+        { "when": { "ref": "deeper_skin" }, "text": "Tell us if shades tend to look ashy or grey on you." },
+        { "when": { "ref": "warm_tone" },     "text": "Warm undertones often notice foundation turning orange, so mention it if that happens." },
+        { "when": { "ref": "cool_tone" },     "text": "Cool undertones often notice foundation looking too yellow, so mention it if that happens." },
+        { "when": { "ref": "balanced_tone" }, "text": "Balanced undertones can drift pink or yellow, so mention it if you notice that." },
+        { "when": { "lighting": ["indoor"] },        "text": "You answered under indoor light, so mention any shade you would double-check in daylight." },
+        { "when": { "lighting": ["makeup_memory"] }, "text": "You answered from memory, so mention any shade you would double-check on bare skin." }
+      ] },
+      "layout": "textarea",
+      "placeholder": "Example: Foundations often oxidize orange on me, and I have dry under-eyes...",
+      "max_length": 400
+    }
+  ]
+}

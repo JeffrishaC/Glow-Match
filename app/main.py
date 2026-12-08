@@ -2,15 +2,19 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from typing import Dict
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 from app.models import MatchResponse, QuizAnswers
 from app.services.dataset_loader import load_catalog
 from app.services.groq_advisor import generate_personalized_advice, interpret_quiz_nuance
 from app.services.matcher import match_all_categories
+from app.services.quiz_engine import get_next_question, load_quiz, validate_quiz
 
 
 load_dotenv()
@@ -35,6 +39,9 @@ app.add_middleware(
 @app.on_event("startup")
 def warm_catalog() -> None:
     load_catalog()
+    problems = validate_quiz(load_quiz())
+    if problems:
+        raise RuntimeError("quiz.json has problems:\n- " + "\n- ".join(problems))
 
 
 @app.get("/api/health")
@@ -47,6 +54,16 @@ def health_check() -> dict:
         "groq_configured": groq_configured,
         "catalog_counts": {k: len(v) for k, v in catalog.items()},
     }
+
+
+class QuizState(BaseModel):
+    answers: Dict[str, str] = {}
+
+
+@app.post("/api/quiz/next")
+def quiz_next(state: QuizState) -> dict:
+    """Given the answers so far, return the next question (or {"done": true})."""
+    return get_next_question(state.answers)
 
 
 @app.post("/api/match", response_model=MatchResponse)

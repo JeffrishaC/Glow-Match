@@ -1,5 +1,5 @@
 const quizForm = document.getElementById("quizForm");
-const steps = Array.from(document.querySelectorAll(".quiz-step"));
+const questionHost = document.getElementById("questionHost");
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 const submitBtn = document.getElementById("submitBtn");
@@ -13,92 +13,202 @@ const loadingSection = document.getElementById("loadingSection");
 const resultsSection = document.getElementById("resultsSection");
 const retakeBtn = document.getElementById("retakeBtn");
 
-let currentStep = 0;
+// ---------------------------------------------------------------------------
+// Layouts: how each "layout" name in quiz.json is drawn.
+// All class names already exist in styles.css, so the look does not change.
+//   grid     = classes of the grid that holds the options
+//   card     = classes of each option card
+//   img      = class of the <img> (omit when the layout has no picture)
+//   size     = width/height attributes for the <img> (optional)
+//   wrap     = put label + description inside <span class="pic-text">
+//   imgAfter = picture after the text instead of before it
+// ---------------------------------------------------------------------------
+const LAYOUTS = {
+  face_grid:   { grid: "options-grid depth-grid face-grid", card: "option-card", img: "face-img", size: 120 },
+  photo_card:  { grid: "options-grid two-col", card: "option-card found-card", img: "found-img" },
+  sun_card:    { grid: "options-grid two-col", card: "option-card sun-card", img: "sun-img", size: 72 },
+  photo_top:   { grid: "options-grid three-col", card: "option-card pic-card pic-top", img: "opt-img", size: 84 },
+  photo_left:  { grid: "options-grid two-col", card: "option-card pic-card pic-left", img: "opt-img", size: 72, wrap: true },
+  photo_right: { grid: "options-grid two-col compact", card: "option-card pic-card pic-right", img: "opt-img", size: 64, wrap: true, imgAfter: true },
+  arm_photo:   { grid: "options-grid two-col", card: "option-card arm-card", img: "arm-img" },
+  text_only:   { grid: "options-grid two-col", card: "option-card" },
+};
 
-function showStep(index) {
-  currentStep = index;
-  steps.forEach((stepEl, idx) => {
-    stepEl.classList.toggle("active", idx === currentStep);
-  });
+// ---- Quiz state (the server is stateless: we send all answers every time) ----
+let answers = {};   // { question_id: value }, only for questions already answered
+let history = [];   // responses from /api/quiz/next, one per question shown (used by Back)
+let busy = false;
 
-  const total = steps.length;
-  const pct = ((currentStep + 1) / total) * 100;
-  progressFill.style.width = `${pct}%`;
-  stepLabel.textContent = `Step ${currentStep + 1} of ${total}`;
-  stepCategoryLabel.textContent = steps[currentStep].dataset.title || "";
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text ?? "";
+  return div.innerHTML;
+}
 
-  prevBtn.disabled = currentStep === 0;
-  const isLast = currentStep === total - 1;
+function showError(msg) {
+  quizError.textContent = msg;
+  quizError.hidden = false;
+}
+
+function buildOption(q, opt, layout, checked) {
+  const title = `<span class="option-title">${escapeHtml(opt.label)}</span>`;
+  const desc = opt.desc ? `<span class="option-desc">${escapeHtml(opt.desc)}</span>` : "";
+  const dims = layout.size ? ` width="${layout.size}" height="${layout.size}"` : "";
+  const img =
+    layout.img && opt.image
+      ? `<img class="${layout.img}" src="${escapeHtml(opt.image)}" alt="${escapeHtml(opt.alt)}"${dims} />`
+      : "";
+  const text = layout.wrap ? `<span class="pic-text">${title}${desc}</span>` : title + desc;
+  const inner = layout.imgAfter ? text + img : img + text;
+  return `
+    <label class="${layout.card}">
+      <input type="radio" name="${escapeHtml(q.id)}" value="${escapeHtml(opt.value)}"${checked ? " checked" : ""} />
+      ${inner}
+    </label>`;
+}
+
+function renderQuestion(q) {
+  let body;
+  if (q.layout === "textarea") {
+    body = `
+      <div class="sub-question">
+        <textarea id="userNotes" name="${escapeHtml(q.id)}" rows="2" maxlength="${Number(q.max_length) || 400}"
+          placeholder="${escapeHtml(q.placeholder)}">${escapeHtml(answers[q.id] || "")}</textarea>
+      </div>`;
+  } else {
+    const layout = LAYOUTS[q.layout] || LAYOUTS.text_only;
+    const saved = answers[q.id]; // set when the user comes back with the Back button
+    const cards = q.options
+      .map((opt) => buildOption(q, opt, layout, saved !== undefined ? saved === opt.value : opt.default))
+      .join("");
+    body = `<div class="${layout.grid}">${cards}</div>`;
+  }
+
+  questionHost.innerHTML = `
+    <div class="quiz-step active" data-title="${escapeHtml(q.section)}">
+      <h2>${escapeHtml(q.text)}</h2>
+      <p class="step-hint">${escapeHtml(q.hint)}</p>
+      ${body}
+    </div>`;
+}
+
+function showResponse(resp) {
+  const q = resp.question;
+  renderQuestion(q);
+
+  progressFill.style.width = `${(resp.step / resp.total) * 100}%`;
+  stepLabel.textContent = `Step ${resp.step} of ${resp.total}`;
+  stepCategoryLabel.textContent = q.section || "";
+
+  const isLast = resp.step >= resp.total;
+  prevBtn.disabled = history.length <= 1;
   nextBtn.hidden = isLast;
   submitBtn.hidden = !isLast;
   quizError.hidden = true;
-}
 
-function validateCurrentStep() {
-  const activeStepEl = steps[currentStep];
-  const radios = Array.from(activeStepEl.querySelectorAll('input[type="radio"]'));
-  if (radios.length === 0) return true;
-
-  const groupNames = [...new Set(radios.map((r) => r.name))];
-  for (const name of groupNames) {
-    const checked = activeStepEl.querySelector(`input[name="${name}"]:checked`);
-    if (!checked) {
-      quizError.textContent = "Please choose an option to continue.";
-      quizError.hidden = false;
-      return false;
-    }
-  }
-  return true;
-}
-
-prevBtn.addEventListener("click", () => {
-  if (currentStep > 0) showStep(currentStep - 1);
-});
-
-nextBtn.addEventListener("click", () => {
-  if (validateCurrentStep() && currentStep < steps.length - 1) {
-    showStep(currentStep + 1);
-  }
-});
-
-// ---- Undertone arm photos follow the skin depth chosen in Q1 ----
-// Images live in /static/img/undertone/{depth}_{tint}.jpg  (6 depths x 4 tints = 24 files)
-const DEPTHS = ["fair", "light", "medium", "tan", "brown", "deep"];
-const TINTS = ["warm", "cool", "neutral", "olive"];
-const armSrc = (depth, tint) => `/static/img/undertone/${depth}_${tint}.jpg`;
-
-// preload all 24 so switching depth is instant
-DEPTHS.forEach((d) =>
-  TINTS.forEach((t) => {
-    new Image().src = armSrc(d, t);
-  })
-);
-
-function updateUndertoneSwatches() {
-  const picked = quizForm.querySelector('input[name="skin_depth"]:checked');
-  const depth = picked && DEPTHS.includes(picked.value) ? picked.value : "medium";
-  document.querySelectorAll("img[data-tint]").forEach((img) => {
-    img.src = armSrc(depth, img.dataset.tint);
-  });
-}
-
-quizForm.querySelectorAll('input[name="skin_depth"]').forEach((input) => {
-  input.addEventListener("change", updateUndertoneSwatches);
-});
-updateUndertoneSwatches();
-
-// Auto-advance slightly on the single-choice quiz steps 1..7 (step 8 has preferences, so it stays manual)
-steps.slice(0, 7).forEach((stepEl, idx) => {
-  stepEl.querySelectorAll('input[type="radio"]').forEach((input) => {
+  // Auto-advance shortly after a pick (not on the last question, so the user can review it)
+  questionHost.querySelectorAll('input[type="radio"]').forEach((input) => {
     input.addEventListener("change", () => {
       quizError.hidden = true;
+      if (isLast) return;
       setTimeout(() => {
-        if (currentStep === idx && currentStep < steps.length - 1) {
-          showStep(currentStep + 1);
-        }
+        if (history[history.length - 1] === resp) advance();
       }, 180);
     });
   });
+}
+
+// Returns the value for the question on screen, or null if a required one is unanswered.
+function readCurrentAnswer() {
+  const q = history[history.length - 1].question;
+  if (q.layout === "textarea") {
+    return questionHost.querySelector("textarea").value.trim(); // optional: "" is fine
+  }
+  const checked = questionHost.querySelector('input[type="radio"]:checked');
+  return checked ? checked.value : null;
+}
+
+async function loadNext() {
+  if (busy) return;
+  busy = true;
+  try {
+    const res = await fetch("/api/quiz/next", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answers }),
+    });
+    if (!res.ok) throw new Error("Could not load the next question.");
+    const resp = await res.json();
+    if (resp.done) {
+      busy = false;
+      return submitQuiz();
+    }
+    history.push(resp);
+    showResponse(resp);
+  } catch (err) {
+    showError(err.message || "Something went wrong. Please try again.");
+  } finally {
+    busy = false;
+  }
+}
+
+function advance() {
+  if (busy || history.length === 0) return;
+  const value = readCurrentAnswer();
+  if (value === null) {
+    showError("Please choose an option to continue.");
+    return;
+  }
+  answers[history[history.length - 1].question.id] = value;
+  loadNext();
+}
+
+prevBtn.addEventListener("click", () => {
+  if (busy || history.length <= 1) return;
+  const left = history.pop();
+  delete answers[left.question.id]; // the question we leave is no longer answered
+  showResponse(history[history.length - 1]);
+});
+
+nextBtn.addEventListener("click", advance);
+
+quizForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  advance(); // if the server says there is nothing left, loadNext() calls submitQuiz()
+});
+
+async function submitQuiz() {
+  quizSection.hidden = true;
+  resultsSection.hidden = true;
+  loadingSection.hidden = false;
+
+  try {
+    // Questions that were skipped are simply missing; models.py supplies their defaults.
+    const res = await fetch("/api/match", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(answers),
+    });
+    if (!res.ok) throw new Error("Could not compute shade matches.");
+
+    renderResults(await res.json());
+    loadingSection.hidden = true;
+    resultsSection.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (err) {
+    loadingSection.hidden = true;
+    quizSection.hidden = false;
+    showError(err.message || "Something went wrong. Please try again.");
+  }
+}
+
+retakeBtn.addEventListener("click", () => {
+  answers = {};
+  history = [];
+  resultsSection.hidden = true;
+  quizSection.hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  loadNext();
 });
 
 function escapeHtml(text) {
@@ -197,59 +307,6 @@ function renderResults(data) {
   });
 }
 
-quizForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!validateCurrentStep()) return;
-
-  const formData = new FormData(quizForm);
-  const payload = {
-    skin_depth: formData.get("skin_depth") || "unsure",
-    foundation_range: formData.get("foundation_range") || "none",
-    sun_reaction: formData.get("sun_reaction") || "unsure",
-    face_vs_arm: formData.get("face_vs_arm") || "unsure",
-    undertone_cast: formData.get("undertone_cast") || "unsure",
-    white_vs_cream: formData.get("white_vs_cream") || "unsure",
-    lighting: formData.get("lighting") || "daylight",
-    coverage_finish: formData.get("coverage_finish") || "natural_satin",
-    lipstick_vibe: formData.get("lipstick_vibe") || "everyday_nude",
-    user_notes: (formData.get("user_notes") || "").toString().trim(),
-  };
-
-  quizSection.hidden = true;
-  resultsSection.hidden = true;
-  loadingSection.hidden = false;
-
-  try {
-    const res = await fetch("/api/match", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      throw new Error("Could not compute shade matches.");
-    }
-
-    const data = await res.json();
-    renderResults(data);
-    loadingSection.hidden = true;
-    resultsSection.hidden = false;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (err) {
-    loadingSection.hidden = true;
-    quizSection.hidden = false;
-    quizError.textContent = err.message || "Something went wrong. Please try again.";
-    quizError.hidden = false;
-  }
-});
-
-retakeBtn.addEventListener("click", () => {
-  resultsSection.hidden = true;
-  quizSection.hidden = false;
-  showStep(0);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.target;
@@ -288,11 +345,8 @@ function polishPage() {
     blk.hidden = blk.dataset.group !== "foundations";
   });
 
-  // friendlier copy
-  const hint = document.querySelector('.quiz-step[data-step="8"] .step-hint');
-  if (hint) hint.textContent = "These preferences help us tailor your matches.";
 }
 
 
 polishPage();
-showStep(0);
+loadNext();
