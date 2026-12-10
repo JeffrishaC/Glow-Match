@@ -54,6 +54,7 @@ def interpret_quiz_nuance(answers: QuizAnswers) -> Tuple[Optional[Dict[str, obje
         "coverage_finish": answers.coverage_finish,
         "lipstick_vibe": answers.lipstick_vibe,
         "user_notes": answers.user_notes or "",
+        **(answers.model_extra or {}),
     }
 
     try:

@@ -8,6 +8,7 @@ from app.models import (
     SkinProfile,
 )
 from app.services.dataset_loader import ProductItem, ShadeItem
+from app.services.quiz_engine import load_quiz
 
 
 # Reference sRGB hexes calibrated per skin depth & undertone
@@ -164,6 +165,18 @@ def resolve_depth(answers: QuizAnswers) -> Tuple[str, bool, bool]:
     return "medium", False, False
 
 
+def answer_effects(answers: QuizAnswers) -> Dict[str, float]:
+    """Add up the "effect" weights that quiz.json gives to each chosen option."""
+    given = answers.model_dump()
+    totals: Dict[str, float] = {}
+    for question in load_quiz()["questions"]:
+        for option in question.get("options", []):
+            if given.get(question["id"]) == option["value"]:
+                for key, amount in option.get("effect", {}).items():
+                    totals[key] = totals.get(key, 0.0) + amount
+    return totals
+
+
 def diagnose_skin_profile(
     answers: QuizAnswers,
     llm_nuance: Optional[Dict[str, object]] = None,
@@ -172,24 +185,9 @@ def diagnose_skin_profile(
     depth, depth_known, depth_conflict = resolve_depth(answers)
     scores = {"cool": 0.0, "warm": 0.0, "neutral": 0.0}
 
-    # Q5: Bare-skin tint (main undertone signal). "unsure" adds nothing.
-    if answers.undertone_cast == "warm":
-        scores["warm"] += 2.4
-    elif answers.undertone_cast == "cool":
-        scores["cool"] += 2.4
-    elif answers.undertone_cast == "neutral":
-        scores["neutral"] += 2.4
-    elif answers.undertone_cast == "olive":
-        scores["warm"] += 1.5
-        scores["neutral"] += 1.1
-
-    # Q6: White vs cream fabric test (secondary undertone signal)
-    if answers.white_vs_cream == "warm":
-        scores["warm"] += 1.8
-    elif answers.white_vs_cream == "cool":
-        scores["cool"] += 1.8
-    elif answers.white_vs_cream == "neutral":
-        scores["neutral"] += 1.8
+    effects = answer_effects(answers)
+    for tone in scores:
+        scores[tone] = effects.get(tone, 0.0)
 
     no_undertone_signal = sum(scores.values()) == 0.0
     if no_undertone_signal:
@@ -204,26 +202,11 @@ def diagnose_skin_profile(
     # ---- Profile clarity (confidence) ----
     confidence = min(97.0, max(72.0, round(74 + margin * 60)))
 
-    # Q7: how trustworthy were the answers? (does not change the shade)
-    if answers.lighting == "indoor":
-        confidence -= 8
-    elif answers.lighting == "makeup_memory":
-        confidence -= 15
+    # Lighting and other reliability penalties come from quiz.json
+    confidence += effects.get("confidence", 0)
 
     # Each "I'm not sure" lowers clarity a little
-    unsure_count = sum(
-        1
-        for v in (
-            answers.skin_depth,
-            answers.foundation_range,
-            answers.sun_reaction,
-            answers.face_vs_arm,
-            answers.undertone_cast,
-            answers.white_vs_cream,
-        )
-        if v == "unsure"
-    )
-    confidence -= 3 * unsure_count
+    confidence -= 3 * sum(1 for v in answers.model_dump().values() if v == "unsure")
 
     # Undertone signals that point in opposite directions
     if {answers.undertone_cast, answers.white_vs_cream} == {"warm", "cool"}:
@@ -267,6 +250,7 @@ def diagnose_skin_profile(
         "reference_hex": ref_hex,
         "extra_keywords": extra_keywords,
         "depth_known": depth_known,
+        "lightness": effects.get("lightness", 0.0),
     }
 
 
@@ -364,7 +348,9 @@ def _rank_base_products(
     is_concealer: bool,
     limit: int = 3,
 ) -> List[ProductRecommendation]:
-    target_lab = hex_to_lab(str(profile["reference_hex"]))
+    l_star, a_star, b_star = hex_to_lab(str(profile["reference_hex"]))
+    # Positive = recommend a lighter shade, negative = a deeper one
+    target_lab = (l_star + float(profile.get("lightness", 0.0)), a_star, b_star)
     undertone = str(profile["undertone"])
     nuance = str(profile["undertone_nuance"])
     extra_keywords = list(profile.get("extra_keywords", []))

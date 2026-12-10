@@ -163,12 +163,12 @@ def is_askable(q: Dict[str, Any], answers: Dict[str, str], named: Dict[str, Any]
     return True
 
 
-def _might_be_asked(q: Dict[str, Any], answers: Dict[str, str], named: Dict[str, Any]) -> bool:
-    """For the 'Step X of Y' estimate: a question that depends on an answer we do not have yet
-    is counted, so the total can only shrink while the user moves forward."""
+def _might_be_asked(q: Dict[str, Any], answers: Dict[str, str], named: Dict[str, Any], pending: set) -> bool:
+    """For the 'Step X of Y' estimate: count a question if it can be asked now, or if it
+    depends on a question that can still be asked (not one that was already skipped)."""
     if is_askable(q, answers, named):
         return True
-    return any(ref not in answers for ref in rule_questions(q.get("ask_if"), named))
+    return any(ref in pending for ref in rule_questions(q.get("ask_if"), named))
 
 
 def _image_url(path: str, answers: Dict[str, str]) -> str:
@@ -216,10 +216,13 @@ def get_next_question(answers: Dict[str, str]) -> Dict[str, Any]:
     if nxt is None:
         return {"done": True}
 
-    maybe = [q for q in unanswered if q is nxt or _might_be_asked(q, answers, named)]
+    pending: set = set()  # ids of unanswered questions that may still appear (quiz order)
+    for q in unanswered:
+        if q is nxt or _might_be_asked(q, answers, named, pending):
+            pending.add(q["id"])
     return {
         "done": False,
         "question": _public_question(nxt, answers, named),
         "step": len(answered) + 1,
-        "total": len(answered) + len(maybe),  # estimate: can only shrink as answers come in
+        "total": len(answered) + len(pending),
     }

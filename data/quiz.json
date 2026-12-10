@@ -116,10 +116,10 @@
       "hint": "Just look at the natural hint of color—yellow, pink, or a mix of both.",
       "layout": "arm_photo",
       "options": [
-        { "value": "warm",    "label": "Golden, peachy, or yellow",  "desc": "Warm",    "image": "undertone/{skin_depth}_warm.jpg" },
-        { "value": "cool",    "label": "Pink, rosy, or reddish",     "desc": "Cool",    "image": "undertone/{skin_depth}_cool.jpg" },
-        { "value": "neutral", "label": "A balanced mix of both",     "desc": "Neutral", "image": "undertone/{skin_depth}_neutral.jpg" },
-        { "value": "olive",   "label": "Slightly greenish or muted", "desc": "Olive",   "image": "undertone/{skin_depth}_olive.jpg" }
+        { "value": "warm", "effect": {"warm": 2.4},    "label": "Golden, peachy, or yellow",  "desc": "Warm",    "image": "undertone/{skin_depth}_warm.jpg" },
+        { "value": "cool", "effect": {"cool": 2.4},    "label": "Pink, rosy, or reddish",     "desc": "Cool",    "image": "undertone/{skin_depth}_cool.jpg" },
+        { "value": "neutral", "effect": {"neutral": 2.4}, "label": "A balanced mix of both",     "desc": "Neutral", "image": "undertone/{skin_depth}_neutral.jpg" },
+        { "value": "olive", "effect": {"warm": 1.5, "neutral": 1.1},   "label": "Slightly greenish or muted", "desc": "Olive",   "image": "undertone/{skin_depth}_olive.jpg" }
       ]
     },
     {
@@ -130,11 +130,14 @@
       "layout": "photo_left",
       "ask_if": { "undertone_cast": ["neutral", "olive"] },
       "options": [
-        { "value": "warm",    "label": "Off-white, cream, or warm beige looks better",  "desc": "Warm undertone",    "image": "options/q6_warm.png" },
-        { "value": "cool",    "label": "Pure bright white looks crisp and flattering",  "desc": "Cool undertone",    "image": "options/q6_cool.png" },
-        { "value": "neutral", "label": "Both pure white and cream look equally good",   "desc": "Neutral undertone", "image": "options/q6_neutral.png" }
+        { "value": "warm", "effect": {"warm": 1.8},    "label": "Off-white, cream, or warm beige looks better",  "desc": "Warm undertone",    "image": "options/q6_warm.png" },
+        { "value": "cool", "effect": {"cool": 1.8},    "label": "Pure bright white looks crisp and flattering",  "desc": "Cool undertone",    "image": "options/q6_cool.png" },
+        { "value": "neutral", "effect": {"neutral": 1.8}, "label": "Both pure white and cream look equally good",   "desc": "Neutral undertone", "image": "options/q6_neutral.png" }
       ]
     },
+    {"id": "vein_color", "section": "Undertone", "text": "What colour do the veins on your inner wrist look in daylight?", "hint": "Look at bare skin near a window.", "layout": "photo_top", "options": [{"value": "warm", "image": "options/vein_color_warm.png", "label": "Mostly green", "effect": {"warm": 1.2}}, {"value": "cool", "image": "options/vein_color_cool.png", "label": "Mostly blue or purple", "effect": {"cool": 1.2}}, {"value": "neutral", "image": "options/vein_color_neutral.png", "label": "A mix of both", "effect": {"neutral": 1.2}}, {"value": "unsure", "image": "options/vein_color_unsure.png", "label": "I can't tell"}]},
+    {"id": "neck_match", "section": "Shade Check", "text": "Compare your face with your neck. How does your neck look?", "hint": "Foundation should blend into the neck.", "layout": "photo_left", "ask_if": {"face_vs_arm": ["noticeably_darker", "slightly_darker"]}, "options": [{"value": "lighter", "image": "options/neck_match_lighter.png", "label": "Neck is lighter than my face", "effect": {"lightness": 2}}, {"value": "same", "image": "options/neck_match_same.png", "label": "About the same"}, {"value": "darker", "image": "options/neck_match_darker.png", "label": "Neck is darker than my face", "effect": {"lightness": -3}}, {"value": "unsure", "image": "options/neck_match_unsure.png", "label": "I'm not sure"}]},
+    {"id": "shade_problem", "section": "Shade Check", "text": "What usually goes wrong with the foundation or powder you wear?", "hint": "Pick the biggest problem.", "layout": "photo_left", "ask_if": {"not": {"foundation_range": ["none", "unsure"]}}, "options": [{"value": "none", "image": "options/shade_problem_none.png", "label": "Nothing, it matches well"}, {"value": "too_yellow", "image": "options/shade_problem_too_yellow.png", "label": "Looks too yellow or orange", "effect": {"cool": 1.0}}, {"value": "too_pink", "image": "options/shade_problem_too_pink.png", "label": "Looks too pink", "effect": {"warm": 1.0}}, {"value": "ashy", "image": "options/shade_problem_ashy.png", "label": "Looks grey or ashy", "effect": {"warm": 0.6, "lightness": -2}}, {"value": "too_light", "image": "options/shade_problem_too_light.png", "label": "Looks too light", "effect": {"lightness": -3}}, {"value": "too_dark", "image": "options/shade_problem_too_dark.png", "label": "Looks too dark", "effect": {"lightness": 3}}, {"value": "oxidizes", "image": "options/shade_problem_oxidizes.png", "label": "Turns darker after a few hours", "effect": {"lightness": 2}}]},
     {
       "id": "lighting",
       "section": "Profile Clarity",
@@ -143,15 +146,16 @@
       "layout": "photo_left",
       "options": [
         { "value": "daylight",      "label": "Near a window in natural daylight", "desc": "Bare skin",                "image": "options/q7_daylight.png" },
-        { "value": "indoor",        "label": "Under indoor room lights",          "desc": "Tube light or similar",    "image": "options/q7_indoor.png" },
-        { "value": "makeup_memory", "label": "Answering from memory",             "desc": "Wearing makeup right now", "image": "options/q7_makeup_memory.png" }
+        { "value": "indoor", "effect": {"confidence": -8},        "label": "Under indoor room lights",          "desc": "Tube light or similar",    "image": "options/q7_indoor.png" },
+        { "value": "makeup_memory", "effect": {"confidence": -15}, "label": "Answering from memory",             "desc": "Wearing makeup right now", "image": "options/q7_makeup_memory.png" }
       ]
     },
+    {"id": "skin_type", "section": "Skin Type", "text": "A few hours after washing your face, how does your skin feel?", "hint": {"first": [{"when": {"lighting": ["makeup_memory"]}, "text": "Think about how your skin feels on a day without makeup."}, {"text": "Think about a normal day, before touching up or adding cream."}]}, "layout": "photo_left", "options": [{"value": "oily", "image": "options/skin_type_oily.png", "label": "Oily or shiny all over", "effect": {"lightness": 1}}, {"value": "combination", "image": "options/skin_type_combination.png", "label": "Oily only on the forehead and nose"}, {"value": "normal", "image": "options/skin_type_normal.png", "label": "Comfortable, not oily or dry"}, {"value": "dry", "image": "options/skin_type_dry.png", "label": "Dry or tight"}, {"value": "unsure", "image": "options/skin_type_unsure.png", "label": "I'm not sure"}]},
     {
       "id": "coverage_finish",
       "section": "Finish & Vibe",
       "text": "Which finish do you want from your foundation and concealer?",
-      "hint": "These preferences help us tailor your matches.",
+      "hint": {"first": [{"when": {"skin_type": ["oily"]}, "text": "For oily skin, a matte finish usually helps control shine. You can still choose any."}, {"when": {"skin_type": ["dry"]}, "text": "For dry skin, a dewy finish usually looks smoother. You can still choose any."}, {"text": "These preferences help us tailor your matches."}]},
       "layout": "photo_right",
       "options": [
         { "value": "sheer_dewy",    "label": "Light & Dewy",        "desc": "Feels very light with a healthy, moist shine.",              "image": "options/finish_sheer_dewy.png" },
@@ -201,6 +205,9 @@
       "text": "Anything else we should know about your skin?",
       "hint": { "all": [
         { "text": "Optional. This helps the AI refine your picks." },
+        {"when": {"skin_type": ["oily"]}, "text": "Tell us if your foundation turns darker or slides off."},
+        {"when": {"skin_type": ["dry"]}, "text": "Tell us if your foundation looks patchy or flaky."},
+        {"when": {"skin_type": ["combination"]}, "text": "Tell us if your foundation wears differently on your nose and cheeks."},
         { "when": { "ref": "lighter_skin" }, "text": "Tell us if shades tend to look too dark or leave a visible line at your jaw." },
         { "when": { "ref": "deeper_skin" }, "text": "Tell us if shades tend to look ashy or grey on you." },
         { "when": { "ref": "warm_tone" },     "text": "Warm undertones often notice foundation turning orange, so mention it if that happens." },

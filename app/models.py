@@ -1,5 +1,5 @@
 from typing import List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 SkinDepth = Literal["fair", "light", "medium", "tan", "brown", "deep", "unsure"]
@@ -21,6 +21,9 @@ LipstickVibe = Literal["everyday_nude", "rosy_berry", "bold_statement"]
 
 
 class QuizAnswers(BaseModel):
+    # Keep answers to questions that exist only in quiz.json
+    model_config = ConfigDict(extra="allow")
+
     # Skin tone (Q1-Q4)
     skin_depth: SkinDepth = "unsure"
     foundation_range: FoundationRange = "none"

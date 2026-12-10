@@ -1,5 +1,7 @@
 import random
 
+from app.models import QuizAnswers
+from app.services.matcher import diagnose_skin_profile
 from app.services.quiz_engine import get_next_question, load_quiz, validate_quiz
 
 
@@ -100,14 +102,15 @@ def test_undertone_images_follow_depth():
 
 def test_q6_skipped_when_q5_is_clear_asked_when_neutral_or_olive():
     base = {"skin_depth": "medium", "foundation_range": "medium"}
-    assert qid({**base, "undertone_cast": "warm"}) == "lighting"
-    assert qid({**base, "undertone_cast": "cool"}) == "lighting"
+    assert qid({**base, "undertone_cast": "warm"}) == "vein_color"
+    assert qid({**base, "undertone_cast": "cool"}) == "vein_color"
     assert qid({**base, "undertone_cast": "neutral"}) == "white_vs_cream"
     assert qid({**base, "undertone_cast": "olive"}) == "white_vs_cream"
 
 
 # ---------------------------------------------------------------- Q9 wording
-BASE9 = {"skin_depth": "medium", "foundation_range": "medium", "lighting": "daylight",
+EXTRA = {"vein_color": "unsure", "skin_type": "unsure", "shade_problem": "none"}
+BASE9 = {**EXTRA, "skin_depth": "medium", "foundation_range": "medium", "lighting": "daylight",
          "coverage_finish": "natural_satin"}
 
 
@@ -155,7 +158,7 @@ def test_progress_total_never_grows():
     rng = random.Random(7)
     for _ in range(300):
         answers, last_total = {}, None
-        for _ in range(15):
+        for _ in range(20):
             r = get_next_question(answers)
             if r["done"]:
                 break
@@ -170,7 +173,7 @@ def test_every_random_path_ends_and_never_shows_an_empty_question():
     rng = random.Random(1)
     for _ in range(3000):
         answers = {}
-        for _ in range(15):
+        for _ in range(20):
             r = get_next_question(answers)
             if r["done"]:
                 break
@@ -183,12 +186,20 @@ def test_every_random_path_ends_and_never_shows_an_empty_question():
                 answers[q["id"]] = rng.choice(q["options"])["value"]
         else:
             raise AssertionError(f"quiz never finished: {answers}")
-        assert len(answers) <= 10
+        assert len(answers) <= 14
 
 
 def test_skipped_questions_are_left_out_not_invented():
     a = {"skin_depth": "medium", "foundation_range": "medium", "undertone_cast": "warm",
+         "vein_color": "warm", "shade_problem": "none", "skin_type": "normal",
          "lighting": "daylight", "coverage_finish": "natural_satin",
          "lipstick_vibe": "everyday_nude", "user_notes": ""}
     assert get_next_question(a) == {"done": True}
     assert "sun_reaction" not in a and "face_vs_arm" not in a and "white_vs_cream" not in a
+
+
+def test_new_answers_change_the_match():
+    base = dict(skin_depth="medium", undertone_cast="neutral")
+    plain = diagnose_skin_profile(QuizAnswers(**base))
+    changed = diagnose_skin_profile(QuizAnswers(**base, shade_problem="too_dark", vein_color="warm"))
+    assert changed["lightness"] > plain["lightness"]
