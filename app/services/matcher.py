@@ -1,3 +1,4 @@
+import re
 import math
 from typing import Dict, List, Optional, Tuple
 
@@ -269,7 +270,10 @@ def _is_corrector_shade(shade_name: str, lab: Tuple[float, float, float]) -> boo
         return True
     return False
 
-
+def _has_word(name: str, words: Tuple[str, ...]) -> bool:
+    """True only for a whole word or shade code ("Warmer", "120W"), never letters inside a word."""
+    pattern = r"(?<![a-z])(?:" + "|".join(words) + r")(?:y|er|ish)?(?![a-z])"
+    return re.search(pattern, name) is not None
 def _score_base_shade(
     shade: ShadeItem,
     target_lab: Tuple[float, float, float],
@@ -293,17 +297,17 @@ def _score_base_shade(
     lower_name = shade.colour_name.lower()
     # Shade-level undertone name alignment
     if undertone == "warm":
-        if any(k in lower_name for k in ("warm", "golden", "honey", "peach", "caramel", "amber", "w", "yg", "y")):
+        if _has_word(lower_name, ("warm", "golden", "honey", "peach", "caramel", "amber", "w", "wn", "y", "yg")):
             score += 4.5
-        if any(k in lower_name for k in ("cool", "pink", "rosy")):
+        if _has_word(lower_name, ("cool", "pink", "rosy")):
             score -= 5.0
     elif undertone == "cool":
-        if any(k in lower_name for k in ("cool", "rosy", "pink", "porcelain", "petal", "p", "c")):
+        if _has_word(lower_name, ("cool", "rosy", "pink", "porcelain", "petal", "p", "c", "cn")):
             score += 4.5
-        if any(k in lower_name for k in ("golden", "warm", "yellow")):
+        if _has_word(lower_name, ("golden", "warm", "yellow")):
             score -= 4.0
     else:
-        if any(k in lower_name for k in ("neutral", "beige", "buff", "nude", "true", "balanced")):
+        if _has_word(lower_name, ("neutral", "beige", "buff", "nude", "true", "balanced")):
             score += 6.0
 
     if "olive" in nuance.lower() and "olive" in lower_name:
