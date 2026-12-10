@@ -14,12 +14,12 @@ from app.services.quiz_engine import load_quiz
 
 # Reference sRGB hexes calibrated per skin depth & undertone
 SKIN_REFERENCE_HEX: Dict[str, Dict[str, str]] = {
-    "fair": {"cool": "#F5DDD3", "warm": "#F6DFC0", "neutral": "#F5DFCC"},
-    "light": {"cool": "#E8C0AC", "warm": "#ECC69D", "neutral": "#EBC3A6"},
-    "medium": {"cool": "#D4A08C", "warm": "#DAA776", "neutral": "#D7A482"},
-    "tan": {"cool": "#B87E6B", "warm": "#C28452", "neutral": "#BD815E"},
-    "brown": {"cool": "#9A6655", "warm": "#A36A41", "neutral": "#9E684B"},
-    "deep": {"cool": "#7B4D41", "warm": "#855030", "neutral": "#7F4F39"},
+    "fair": {"cool": "#F5DDD3", "warm": "#F6DFC0", "neutral": "#F5DFCC", "olive": "#EFE0C4"},
+    "light": {"cool": "#E8C0AC", "warm": "#ECC69D", "neutral": "#EBC3A6", "olive": "#E2C59B"},
+    "medium": {"cool": "#D4A08C", "warm": "#DAA776", "neutral": "#D7A482", "olive": "#CDA67A"},
+    "tan": {"cool": "#B87E6B", "warm": "#C28452", "neutral": "#BD815E", "olive": "#B68557"},
+    "brown": {"cool": "#9A6655", "warm": "#A36A41", "neutral": "#9E684B", "olive": "#966A45"},
+    "deep": {"cool": "#7B4D41", "warm": "#855030", "neutral": "#7F4F39", "olive": "#785237"},
 }
 
 SKIN_DEPTH_LABELS: Dict[str, str] = {
@@ -241,7 +241,8 @@ def diagnose_skin_profile(
         if isinstance(raw_kw, list):
             extra_keywords = [str(k).lower().strip() for k in raw_kw if str(k).strip()]
 
-    ref_hex = SKIN_REFERENCE_HEX[depth][undertone]
+    ref_tone = "olive" if "olive" in nuance.lower() else undertone
+    ref_hex = SKIN_REFERENCE_HEX[depth].get(ref_tone, SKIN_REFERENCE_HEX[depth][undertone])
     return {
         "skin_depth": depth,
         "skin_depth_label": SKIN_DEPTH_LABELS[depth],
