@@ -270,6 +270,7 @@ def _is_corrector_shade(shade_name: str, lab: Tuple[float, float, float]) -> boo
         return True
     return False
 
+# Match whole words and shade codes only
 def _has_word(name: str, words: Tuple[str, ...]) -> bool:
     """True only for a whole word or shade code ("Warmer", "120W"), never letters inside a word."""
     pattern = r"(?<![a-z])(?:" + "|".join(words) + r")(?:y|er|ish)?(?![a-z])"
