@@ -1092,3 +1092,11 @@ textarea:focus {
   background: #ffffff;
 }
 
+
+.option-note {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  color: var(--ink-muted);
+}

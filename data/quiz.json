@@ -37,6 +37,18 @@
 
   "questions": [
     {
+      "id": "lighting",
+      "section": "Profile Clarity",
+      "text": "Under what conditions are you going to answer these questions right now?",
+      "hint": "This does not change your shade. It only helps us judge how accurate your lighting is.",
+      "layout": "photo_left",
+      "options": [
+        { "value": "daylight",      "label": "Near a window in natural daylight", "desc": "Bare skin",                "image": "options/q7_daylight.png" },
+        { "value": "indoor", "note": "For a better match, check your bare skin near a window in daylight.", "effect": {"confidence": -8},        "label": "Under indoor room lights",          "desc": "Tube light or similar",    "image": "options/q7_indoor.png" },
+        { "value": "makeup_memory", "note": "For a better match, check your bare skin near a window in daylight.", "effect": {"confidence": -15}, "label": "Answering from memory",             "desc": "Wearing makeup right now", "image": "options/q7_makeup_memory.png" }
+      ]
+    },
+    {
       "id": "skin_depth",
       "section": "Skin Tone",
       "text": "Look at your bare cheek or jawline near a window. Which shade looks closest to your skin?",
@@ -138,18 +150,6 @@
     {"id": "vein_color", "section": "Undertone", "text": "What colour do the veins on your inner wrist look in daylight?", "hint": "Look at bare skin near a window.", "layout": "photo_top", "options": [{"value": "warm", "image": "options/vein_color_warm.png", "label": "Mostly green", "effect": {"warm": 1.2}}, {"value": "cool", "image": "options/vein_color_cool.png", "label": "Mostly blue or purple", "effect": {"cool": 1.2}}, {"value": "neutral", "image": "options/vein_color_neutral.png", "label": "A mix of both", "effect": {"neutral": 1.2}}, {"value": "unsure", "image": "options/vein_color_unsure.png", "label": "I can't tell"}]},
     {"id": "neck_match", "section": "Shade Check", "text": "Compare your face with your neck. How does your neck look?", "hint": "Foundation should blend into the neck.", "layout": "photo_left", "ask_if": {"face_vs_arm": ["noticeably_darker", "slightly_darker"]}, "options": [{"value": "lighter", "image": "options/neck_match_lighter.png", "label": "Neck is lighter than my face", "effect": {"lightness": 2}}, {"value": "same", "image": "options/neck_match_same.png", "label": "About the same"}, {"value": "darker", "image": "options/neck_match_darker.png", "label": "Neck is darker than my face", "effect": {"lightness": -3}}, {"value": "unsure", "image": "options/neck_match_unsure.png", "label": "I'm not sure"}]},
     {"id": "shade_problem", "section": "Shade Check", "text": "What usually goes wrong with the foundation or powder you wear?", "hint": "Pick the biggest problem.", "layout": "photo_left", "ask_if": {"not": {"foundation_range": ["none", "unsure"]}}, "options": [{"value": "none", "image": "options/shade_problem_none.png", "label": "Nothing, it matches well"}, {"value": "too_yellow", "image": "options/shade_problem_too_yellow.png", "label": "Looks too yellow or orange", "effect": {"cool": 1.0}}, {"value": "too_pink", "image": "options/shade_problem_too_pink.png", "label": "Looks too pink", "effect": {"warm": 1.0}}, {"value": "ashy", "image": "options/shade_problem_ashy.png", "label": "Looks grey or ashy", "effect": {"warm": 0.6, "lightness": -2}}, {"value": "too_light", "image": "options/shade_problem_too_light.png", "label": "Looks too light", "effect": {"lightness": -3}}, {"value": "too_dark", "image": "options/shade_problem_too_dark.png", "label": "Looks too dark", "effect": {"lightness": 3}}, {"value": "oxidizes", "image": "options/shade_problem_oxidizes.png", "label": "Turns darker after a few hours", "effect": {"lightness": 2}}]},
-    {
-      "id": "lighting",
-      "section": "Profile Clarity",
-      "text": "Under what conditions are you answering these questions right now?",
-      "hint": "This does not change your shade. It only helps us judge how accurate your lighting is.",
-      "layout": "photo_left",
-      "options": [
-        { "value": "daylight",      "label": "Near a window in natural daylight", "desc": "Bare skin",                "image": "options/q7_daylight.png" },
-        { "value": "indoor", "effect": {"confidence": -8},        "label": "Under indoor room lights",          "desc": "Tube light or similar",    "image": "options/q7_indoor.png" },
-        { "value": "makeup_memory", "effect": {"confidence": -15}, "label": "Answering from memory",             "desc": "Wearing makeup right now", "image": "options/q7_makeup_memory.png" }
-      ]
-    },
     {"id": "skin_type", "section": "Skin Type", "text": "A few hours after washing your face, how does your skin feel?", "hint": {"first": [{"when": {"lighting": ["makeup_memory"]}, "text": "Think about how your skin feels on a day without makeup."}, {"text": "Think about a normal day, before touching up or adding cream."}]}, "layout": "photo_left", "options": [{"value": "oily", "image": "options/skin_type_oily.png", "label": "Oily or shiny all over", "effect": {"lightness": 1}}, {"value": "combination", "image": "options/skin_type_combination.png", "label": "Oily only on the forehead and nose"}, {"value": "normal", "image": "options/skin_type_normal.png", "label": "Comfortable, not oily or dry"}, {"value": "dry", "image": "options/skin_type_dry.png", "label": "Dry or tight"}, {"value": "unsure", "image": "options/skin_type_unsure.png", "label": "I'm not sure"}]},
     {
       "id": "coverage_finish",

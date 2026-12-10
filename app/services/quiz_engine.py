@@ -187,6 +187,7 @@ def _public_question(q: Dict[str, Any], answers: Dict[str, str], named: Dict[str
             "alt": o.get("alt", label),
             "image": _image_url(o["image"], answers) if o.get("image") else None,
             "default": bool(o.get("default")),
+            "note": resolve_text(o.get("note"), answers, named),
         })
     return {
         "id": q["id"],
@@ -224,5 +225,5 @@ def get_next_question(answers: Dict[str, str]) -> Dict[str, Any]:
         "done": False,
         "question": _public_question(nxt, answers, named),
         "step": len(answered) + 1,
-        "total": len(answered) + len(pending),
+        "total": len(answered) + len(pending),  # estimate: can only shrink as answers come in
     }

@@ -6,6 +6,8 @@ from app.services.quiz_engine import get_next_question, load_quiz, validate_quiz
 
 
 def nxt(answers):
+    if answers:  # lighting is now the first question
+        answers = {"lighting": "daylight", **answers}
     r = get_next_question(answers)
     return None if r["done"] else r["question"]
 
@@ -41,8 +43,9 @@ def test_validator_catches_rule_loops():
 
 
 # ---------------------------------------------------------------- Q1, Q2
-def test_first_question_is_skin_depth():
-    assert qid({}) == "skin_depth"
+def test_first_question_is_lighting():
+    assert qid({}) == "lighting"
+    assert qid({"lighting": "daylight"}) == "skin_depth"
 
 
 def test_foundation_shades_follow_depth_but_none_and_unsure_stay():

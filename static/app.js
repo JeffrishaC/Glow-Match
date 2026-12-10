@@ -89,7 +89,19 @@ function renderQuestion(q) {
       <h2>${escapeHtml(q.text)}</h2>
       <p class="step-hint">${escapeHtml(q.hint)}</p>
       ${body}
+      <p class="option-note" role="status" hidden></p>
     </div>`;
+  showNote(q);
+}
+
+// Shows the "note" that quiz.json gives to the picked option, if any.
+function showNote(q) {
+  const checked = questionHost.querySelector('input[type="radio"]:checked');
+  const note = (q.options || []).find((o) => checked && o.value === checked.value)?.note || "";
+  const box = questionHost.querySelector(".option-note");
+  box.textContent = note;
+  box.hidden = !note;
+  return note;
 }
 
 function showResponse(resp) {
@@ -110,7 +122,8 @@ function showResponse(resp) {
   questionHost.querySelectorAll('input[type="radio"]').forEach((input) => {
     input.addEventListener("change", () => {
       quizError.hidden = true;
-      if (isLast) return;
+      // If there is a note, wait so the user can read it and press Continue
+      if (showNote(q) || isLast) return;
       setTimeout(() => {
         if (history[history.length - 1] === resp) advance();
       }, 180);
